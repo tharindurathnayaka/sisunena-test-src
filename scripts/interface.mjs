@@ -22,6 +22,7 @@ async function check(browser, dir, base) {
     if (r.status() >= 400 && !r.url().endsWith("/bad/address/")) errors.push(r.url());
   });
   const layout = async () => {
+    await page.waitForLoadState("load");
     await page.evaluate(() => document.fonts.ready);
     const failures = await page.evaluate(() => [
       ...(document.documentElement.scrollWidth > innerWidth ? ["window"] : []),
@@ -47,7 +48,16 @@ async function check(browser, dir, base) {
         const path = `${base}${lang}/${section}/`;
         assert.equal(await page.locator(`.learning-links a[href="${path}"]`).count(),1);
         await page.locator(`#navigation a[href="${path}"]`).click();
+        await page.waitForURL(`${root}${lang}/${section}/`);
         await layout();
+        if (lang === "si" && section === "classes") {
+          // Exercise the header with wider Sinhala glyphs, including fallback fonts.
+          const wider = await page.addStyleTag({
+            content: "#navigation a{font-size:19px!important;letter-spacing:1px!important}",
+          });
+          await layout();
+          await wider.evaluate((node) => node.remove());
+        }
         assert.ok(await page.locator(".vacant").isVisible());
         assert.equal(await page.locator("[data-listing],.poster img,.contact").count(),0);
         await page.locator(".brand").click();
