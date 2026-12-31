@@ -30,7 +30,7 @@ async function check(browser, dir, base) {
         .map((el) => el.outerHTML.slice(0, 80)),
       ...[...document.images].filter((img) => !img.naturalWidth).map((img) => img.src),
     ]);
-    assert.deepEqual(failures, [], page.url());
+    assert.deepEqual(failures, [], `${page.url()} at ${page.viewportSize()?.width}px · ${JSON.stringify(failures)}`);
   };
   const visit = async (path) => {
     await page.goto(root + path);
@@ -132,7 +132,7 @@ async function check(browser, dir, base) {
 }
 
 const browser = await chromium.launch({
-  channel: process.env.SISUNENA_BROWSER || "chrome",
+  channel: process.env.SISUNENA_BROWSER || (process.env.GITHUB_ACTIONS ? undefined : "chrome"),
   headless: true,
 });
 try {

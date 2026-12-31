@@ -12,7 +12,7 @@ await mkdir("output/previews", { recursive: true });
 const storage = await mkdtemp(resolve(".astro/admin-test-"));
 const { server, origin } = await start({ storage, port: 0 });
 const browser = await chromium.launch({
-  channel: process.env.SISUNENA_BROWSER || "chrome",
+  channel: process.env.SISUNENA_BROWSER || (process.env.GITHUB_ACTIONS ? undefined : "chrome"),
   headless: true,
 });
 const page = await browser.newPage({ viewport: { width: 1500, height: 1030 } });

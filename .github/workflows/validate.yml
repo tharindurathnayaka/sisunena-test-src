@@ -22,5 +22,9 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run verify
       - run: npm run build:project -- sisunena-test-host
-      - run: npm run test:ui
-      - run: npm run test:admin:ui
+      - name: Install the browser pinned by the lockfile
+        run: node node_modules/playwright-core/cli.js install chromium --only-shell
+      - name: Check the website in Chromium
+        run: node --import ./scripts/ci-errors.mjs scripts/interface.mjs
+      - name: Check the dashboard in Chromium
+        run: node --import ./scripts/ci-errors.mjs apps/publisher/browser-test.mjs
