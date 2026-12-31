@@ -328,9 +328,15 @@
   }
 }
 @container (min-width: 1161px) {
-  #navigation { gap: clamp(14px,1.55cqw,24px) }
+  #navigation {
+    gap: 0 clamp(14px,1.55cqw,24px);
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: stretch;
+  }
+  .bar .find, .bar .brand, .bar .languages { flex-shrink: 0 }
   .bar { gap: 14px }
-  .bar :where(#navigation) a { white-space:nowrap; font-size:14px }
+  .bar :where(#navigation) a { white-space:nowrap; font-size:14px; min-height:44px }
 }
 @container (max-width: 1160px) {
   .bar {
