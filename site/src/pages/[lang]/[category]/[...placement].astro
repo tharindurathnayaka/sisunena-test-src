@@ -1,0 +1,23 @@
+---
+import Shell from "../../../layouts/Shell.astro";
+import { languages, directories, copy, type Language } from "../../../i18n";
+import { snapshot, category } from "../../../../../directory/src/snapshot";
+import Placements from "../../../../../directory/src/Placements.astro";
+
+export function getStaticPaths() {
+  return languages.flatMap(lang => directories.flatMap(group =>
+    [undefined, ...snapshot.listings.filter(row => category(row) === group)].map(row => ({
+      params: { lang, category: group, placement: row?.id },
+      props: { group, row },
+    }))
+  ));
+}
+const {group, row} = Astro.props;
+const lang = Astro.params.lang as Language;
+const t = copy[lang];
+---
+<Shell lang={lang} section={row ? `${group}/${row.id}` : group}
+  collection={row ? group : undefined} title={row?.title[lang] ?? t[group]}
+  description={row?.summary[lang] ?? t[`${group}Sub`]} demo={snapshot.demo}>
+  <Placements lang={lang} section={group} id={row?.id} integrated/>
+</Shell>

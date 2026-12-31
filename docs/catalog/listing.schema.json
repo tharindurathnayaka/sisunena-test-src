@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Public listing v1 • contact supplied exclusively by the Sisunena template",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "id",
+    "banner",
+    "kind",
+    "audience",
+    "title",
+    "summary",
+    "subject",
+    "medium",
+    "mode",
+    "schedule",
+    "startsOn",
+    "endsOn"
+  ],
+  "properties": {
+    "banner": {
+      "enum": ["poster.jpg", "poster.jpeg", "poster.png", "poster.webp"]
+    },
+    "feeLkr": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9999999
+    },
+    "feePeriod": {
+      "enum": ["month", "course", "session"]
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,48}$"
+    },
+    "kind": {
+      "enum": [
+        "tuition",
+        "course"
+      ]
+    },
+    "audience": {
+      "enum": [
+        "grade5",
+        "ol",
+        "al",
+        "general"
+      ]
+    },
+    "title": {
+      "type": "object",
+      "properties": {
+        "si": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 90,
+          "pattern": "^(?!.*(?:[<>@:/\\\\#]|[0-9]{6}|[.][a-zA-Z]{2}|[\\r\\n])).*\\S.*$"
+        },
+        "en": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 90,
+          "pattern": "^(?!.*(?:[<>@:/\\\\#]|[0-9]{6}|[.][a-zA-Z]{2}|[\\r\\n])).*\\S.*$"
+        }
+      },
+      "required": [
+        "si",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "si": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 360,
+          "pattern": "^(?!.*(?:[<>@:/\\\\#]|[0-9]{6}|[.][a-zA-Z]{2}|[\\r\\n])).*\\S.*$"
+        },
+        "en": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 360,
+          "pattern": "^(?!.*(?:[<>@:/\\\\#]|[0-9]{6}|[.][a-zA-Z]{2}|[\\r\\n])).*\\S.*$"
+        }
+      },
+      "required": [
+        "si",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "subject": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,48}$"
+    },
+    "medium": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "si",
+          "ta",
+          "en"
+        ]
+      }
+    },
+    "mode": {
+      "enum": [
+        "online",
+        "in-person",
+        "hybrid"
+      ]
+    },
+    "area": {
+      "type": "object",
+      "properties": {
+        "si": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "pattern": "^(?!.*(?:[<>@:/\\\\#]|[0-9]{6}|[.][a-zA-Z]{2}|[\\r\\n])).*\\S.*$"
+        },
+        "en": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "pattern": "^(?!.*(?:[<>@:/\\\\#]|[0-9]{6}|[.][a-zA-Z]{2}|[\\r\\n])).*\\S.*$"
+        }
+      },
+      "required": [
+        "si",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "schedule": {
+      "type": "object",
+      "properties": {
+        "si": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 110,
+          "pattern": "^(?!.*(?:[<>@:/\\\\#]|[0-9]{6}|[.][a-zA-Z]{2}|[\\r\\n])).*\\S.*$"
+        },
+        "en": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 110,
+          "pattern": "^(?!.*(?:[<>@:/\\\\#]|[0-9]{6}|[.][a-zA-Z]{2}|[\\r\\n])).*\\S.*$"
+        }
+      },
+      "required": [
+        "si",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "startsOn": {
+      "type": "string",
+      "format": "date"
+    },
+    "endsOn": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "dependentRequired": {
+    "feeLkr": ["feePeriod"],
+    "feePeriod": ["feeLkr"]
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "tuition"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "audience": {
+            "enum": [
+              "grade5",
+              "ol",
+              "al"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "online"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "area": false
+        }
+      },
+      "else": {
+        "required": [
+          "area"
+        ]
+      }
+    }
+  ]
+}

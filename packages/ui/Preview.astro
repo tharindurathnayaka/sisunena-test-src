@@ -1,0 +1,89 @@
+---
+import { schemaVersions, type CatalogKind } from "@sisunena/catalog";
+import logo from "../../referaces/logo.jpeg?url";
+
+interface Props {
+  kind: CatalogKind;
+  title: string;
+  topics: string[];
+}
+const { kind, title, topics } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>{title} | Sisunena</title>
+  </head>
+  <body data-catalog={kind} data-version={schemaVersions[kind]}>
+    <header>
+      <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path d="M3 8Q11 6 18 12Q25 6 33 8V28Q25 26 18 32Q11 26 3 28Z" fill="#0753b5"/>
+          <path d="M7 13Q12 12 15 15M7 18Q12 17 15 20M18 12V31M21 15Q24 12 29 13M21 20Q24 17 29 18" stroke="white" stroke-width="2"/>
+          <circle cx="18" cy="5" r="3" fill="#F6BD36"/>
+        </svg>
+        Sisunena
+      </div>
+      <span class="status">Coming soon</span>
+    </header>
+    <main>
+      <section>
+        <p class="category">{title}</p>
+        <h1><slot name="headline" /></h1>
+        <p class="copy"><slot /></p>
+      </section>
+      <div class="art"><img src={logo} width="933" height="947" alt="සිසුනැණ" /></div>
+    </main>
+    <footer>
+      <ul>{topics.map((topic) => <li>{topic}</li>)}</ul>
+      <span lang="si">සිසුනැණ</span>
+    </footer>
+  </body>
+</html>
+<style>
+  :global(*) { box-sizing: border-box; }
+  body {
+    margin: auto;
+    width: min(86%, 1140px);
+    min-height: 100svh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    color: #102b50;
+    background: white;
+    font-family: "Segoe UI", system-ui, sans-serif;
+  }
+  header, footer, .brand, ul, li, .status, .category { display: flex; align-items: center; }
+  header, footer { justify-content: space-between; gap: 16px; padding: 26px 0; }
+  header { border-bottom: 1px solid #dce7f3; }
+  .brand { gap: 10px; font-weight: 740; font-size: 25px; letter-spacing: -.8px; }
+  .status, footer { font-size: 15px; color: #45607d; font-weight: 500; }
+  .status { gap: 9px; }
+  .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #f6bd36; }
+  main { display: grid; grid-template-columns: 1.35fr 1fr; align-items: center; gap: 4%; padding: 64px 0; }
+  .category { gap: 12px; margin: 0; color: #0753b5; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; }
+  .category::before { content: ""; width: 34px; height: 3px; background: #f6bd36; }
+  h1 { margin: 22px 0; font-size: clamp(2.25rem, 5.35vw, 4.55rem); line-height: 1.08; letter-spacing: -.05em; }
+  h1 :global(em) { color: #0753b5; font-style: normal; }
+  .copy { color: #43566f; line-height: 1.65; font-size: clamp(1rem, 1.5vw, 1.25rem); max-width: 46ch; margin: 0; }
+  .art { display: grid; place-items: center; aspect-ratio: 1; box-shadow: inset 0 0 0 12px #f2f7fe; border-radius: 50%; }
+  .art img { width: 63%; height: auto; }
+  footer { border-top: 1px solid #dce7f3; }
+  ul { flex-wrap: wrap; padding: 0; margin: 0; gap: 10px 26px; }
+  li { gap: 9px; }
+  li::before { content: ""; width: 7px; height: 7px; background: #0753b5; border-radius: 2px; }
+  footer span { color: #0753b5; font-weight: 700; }
+  @media (max-width: 740px) {
+    header, footer { padding: 19px 0; }
+    .brand { font-size: 21px; gap: 6px; }
+    .status, footer { font-size: 13px; }
+    main { grid-template-columns: 1fr; gap: 32px; padding: 35px 0; align-content: center; }
+    h1 { font-size: clamp(1.85rem, 8.7vw, 3.3rem); margin: 16px 0; }
+    .category { font-size: 12px; }
+    .art { width: min(64vw, 260px); justify-self: center; }
+    ul { flex-direction: column; align-items: flex-start; }
+  }
+</style>

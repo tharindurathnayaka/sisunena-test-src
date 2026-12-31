@@ -1,0 +1,14 @@
+---
+import type {Resource} from "@sisunena/catalog";
+import {type Language, copy} from "../i18n";
+import ResourceCard from "./ResourceCard.astro";
+import Icon from "./Icon.astro";
+interface Props { lang: Language; items: readonly Resource[]; empty?: string }
+const {lang,items,empty} = Astro.props;
+const t = copy[lang];
+---
+{items.length>0 && <div class="results">{items.map(item=><ResourceCard lang={lang} item={item}/>)}</div>}
+<div class="empty" role="status" hidden={items.length>0}>
+  <Icon name="book" size={32}/>
+  <div><h3>{items.length?t.noResults:empty ?? t.empty}</h3><p>{items.length?t.retry:t.soon}</p></div>
+</div>

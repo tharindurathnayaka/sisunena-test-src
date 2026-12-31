@@ -1,0 +1,58 @@
+---
+import type { Asset } from "@sisunena/catalog";
+import { type Language, base, copy } from "../i18n";
+import { paperCopy, partLabel, sizeLabel } from "../papers";
+import Icon from "./Icon.astro";
+import Report from "./Report.astro";
+
+interface Props {lang: Language; asset: Asset; resourceId: string}
+const {lang,asset,resourceId}=Astro.props;
+const {source,key,part,role,seconds,bytes}=asset;
+const t=copy[lang], p=paperCopy[lang];
+const name=[t[role],partLabel(part,lang)].filter(Boolean).join(" · ");
+const site=source.provider==="site";
+const open=site ? base+source.path : source.provider==="drive" ? source.url : `https://www.youtube.com/watch?v=${source.videoId}`;
+const download=site ? open : source.provider==="drive" ? source.webContentLink : undefined;
+const action=site?p.open:p.drive;
+---
+{source.provider==="youtube" ?
+  <div class="file-row video-file" id={`file-${key}`}>
+    <div><h3>{name}</h3><p>YouTube{seconds && ` · ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`}</p></div>
+    <a href={open} rel="noreferrer"><Icon name="lessons"/>{t.watch}</a>
+  </div> :
+  <div class="document-file file-row" id={`file-${key}`}>
+    <div>
+      <h3>{name}</h3>
+      <p>{["PDF",sizeLabel(bytes)].filter(Boolean).join(" · ")}</p>
+      <small>{resourceId} / {key}</small>
+    </div>
+    <div class="file-actions">
+      <a href={open} rel="noreferrer" aria-label={`${action} · ${name}`}>
+        {action}<Icon name="arrow" size={17}/>
+      </a>
+      {download ?
+        <a class="download" href={download} download={site?true:undefined} rel="noreferrer" aria-label={`${p.download} · ${name}`}>
+          <Icon name="download" size={18}/>{p.download}
+        </a> : <small>{p.driveHint}</small>}
+    </div>
+  </div>}
+<Report lang={lang} resourceId={resourceId} fileKey={key} name={name} url={open}/>
+<style>
+  .file-actions {display:flex;flex-wrap:wrap;align-items:center;gap:9px;justify-content:flex-end;max-width:54%}
+  .file-actions small {color:var(--muted);text-align:right;line-height:1.6}
+  .file-actions a {display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;border-radius:10px;min-height:44px;border:1px solid #b3cfee;padding:9px 13px;color:#064b9e;background:#f2f8ff;font-size:14px;font-weight:700}
+  .video-file a{color:var(--navy);background:white}
+  .file-actions a:hover{background:#deecff;color:#073e83}
+  .file-actions .download {background:var(--blue);color:white;border-color:var(--blue)}
+  .file-actions .download:hover{background:#04449d;color:white}
+  .video-file{background:linear-gradient(120deg,#102b50,#164a90);color:white}
+  .video-file p{color:#e2eeff}
+  .video-file a:hover{color:var(--navy);background:#e6f2ff}
+  @container (max-width:950px) {
+    .file-actions{max-width:100%;justify-content:flex-start}
+    .file-actions small{text-align:left}
+  }
+  @container (max-width:480px) {
+    .file-actions, .file-actions a{width:100%}
+  }
+</style>

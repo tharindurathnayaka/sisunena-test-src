@@ -1,0 +1,47 @@
+---
+import { Image } from "astro:assets";
+import Placements from "./Placements.astro";
+import logo from "../../referaces/logo.jpeg";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/noto-sans-sinhala";
+import "@fontsource-variable/noto-sans-tamil";
+import "../../packages/ui/base.css";
+import "./directory.css";
+import { labels } from "./labels";
+import { snapshot, category, languages, link, type Language, type Section } from "./snapshot";
+
+interface Props { lang: Language; section?: Section; id?: string; missing?: boolean }
+const {lang, section = "", id, missing} = Astro.props;
+const t = labels[lang];
+const {today, listings, demo} = snapshot;
+const rows = missing ? [] : listings.filter(row =>
+  (!section || category(row) === section) && (!id || row.id === id));
+const heading = missing ? t.unavailable : id ? rows[0].title[lang] : t[section || "title"];
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    {(demo || missing) && <meta name="robots" content="noindex,nofollow" />}
+    <title>{heading} · Sisunena</title>
+    {!missing && <link rel="canonical" href={new URL(link(lang,section,id),Astro.site)} />}
+    {!missing && languages.map(l => <link rel="alternate" hreflang={l} href={new URL(link(l,section,id),Astro.site)} />)}
+  </head>
+  <body data-catalog="listings" data-day={today}>
+    <a class="skip" href="#main">{t.skip}</a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" lang="en" href={link(lang)}>
+          <span><Image src={logo} alt="" width={160} loading="eager" /></span>Sisunena
+        </a>
+        <nav class="languages" aria-label={t.language}>
+          {languages.map(l => <a lang={l} href={link(l,section,id)} aria-current={l===lang?"page":undefined}>{l==="en"?"English":"සිංහල"}</a>)}
+        </nav>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <Placements lang={lang} section={section} id={id} missing={missing}/>
+    </main>
+  </body>
+</html>

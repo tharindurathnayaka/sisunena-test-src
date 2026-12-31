@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "sample-listing",
+  "banner": "poster.jpg",
+  "feeLkr": 1500,
+  "feePeriod": "month",
+  "kind": "tuition",
+  "audience": "ol",
+  "title": {
+    "si": "ගණිතය පුනරීක්ෂණය",
+    "en": "Mathematics revision"
+  },
+  "summary": {
+    "si": "පසුගිය විභාග ප්‍රශ්න සාකච්ඡාව",
+    "en": "Guided practice with past examination questions."
+  },
+  "subject": "mathematics",
+  "medium": [
+    "si"
+  ],
+  "mode": "online",
+  "schedule": {
+    "si": "සෙනසුරාදා පෙරවරු 9ට",
+    "en": "Saturdays at 9 am"
+  },
+  "startsOn": "2027-01-01",
+  "endsOn": "2027-01-31"
+}

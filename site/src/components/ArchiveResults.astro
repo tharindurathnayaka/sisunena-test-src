@@ -1,0 +1,43 @@
+---
+import type { Paper } from "@sisunena/catalog";
+import {type Language,copy} from "../i18n";
+import {paperCopy} from "../papers";
+import Icon from "./Icon.astro";
+import PaperRow from "./PaperRow.astro";
+interface Props {
+  lang: Language;
+  root: string;
+  allUrl: string;
+  year?: string;
+  groups: {year:string;rows: Paper[]}[];
+  hasPapers:boolean;
+}
+const {lang,root,allUrl,year,groups,hasPapers}=Astro.props;
+const t=copy[lang], p=paperCopy[lang];
+const selected=groups.filter(g=>g.rows.length && (!year||g.year===year));
+const total=groups.reduce((sum,g)=>sum+g.rows.length,0);
+---
+<div class="archive-results">
+  <slot/>
+  <nav class="years" aria-label={p.year}>
+    <h2>{p.year}</h2>
+    <div>
+      <a data-year="" href={allUrl} aria-current={!year?"page":undefined}>{p.allYears} <span>{total}</span></a>
+      {groups.map(group=><a data-year={group.year} href={`${root}year/${group.year}/`}
+        hidden={!group.rows.length} aria-current={year===group.year?"page":undefined}>{group.year} <span>{group.rows.length}</span></a>)}
+    </div>
+  </nav>
+  {selected.map(group=>
+    <section class="year-group" data-group-year={group.year}>
+      <h2>{group.year}<span>{group.rows.length}</span></h2>
+      {group.rows.map(paper=><PaperRow paper={paper} lang={lang}/>)}
+    </section>)}
+  <div class="empty" role="status" hidden={selected.length>0}>
+    <Icon name="book" size={30}/>
+    <div>
+      <h3>{hasPapers?p.empty:t.noPapers}</h3>
+      <p>{hasPapers?p.select:t.soon}</p>
+      {hasPapers && <a href={root}>{t.clear}</a>}
+    </div>
+  </div>
+</div>

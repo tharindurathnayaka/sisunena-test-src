@@ -1,0 +1,29 @@
+---
+import { type Resource, provinces, subjects } from "@sisunena/catalog";
+import { type Language, copy, href } from "../i18n";
+import {formats,study} from "../study";
+import { paperCopy } from "../papers";
+interface Props { lang: Language; item: Resource }
+const {lang, item:r} = Astro.props;
+const t = copy[lang];
+const paper = r.kind==="paper" ? r : null;
+const regional = paper?.series==="provincial" ? paper : null;
+const subject = subjects.get(r.subject);
+const province = regional && provinces.get(regional.province);
+const titleLang = r.title[lang] ? lang : r.title[r.medium] ? r.medium : r.title.en ? "en" : r.title.si ? "si":"ta";
+const meta = [t[r.level],subject?.[lang],r.grade && `${t.grade} ${r.grade}`,province?.[lang],regional && `${t.term} ${regional.term}`,t.medium[r.medium]];
+---
+<article class="card" data-resource={r.id} data-year={paper?.year}>
+  <strong>{r.kind==="lesson" ? formats(r,lang) : [r.year,r.heldYear && r.heldYear!==r.year && `${t.held} ${r.heldYear}`].filter(Boolean).join(" · ")}</strong>
+  <h3 lang={titleLang}>{r.title[titleLang]}</h3>
+  <p>{meta.filter(Boolean).join(" · ")}</p>
+  <div class="assets">
+    {paper ? <>
+      <a href={href(lang,`r/${paper.id}`)}>{paperCopy[lang].view} · PDF</a>
+      {paper.assets.some(a=>a.role==="scheme") && <span>{t.scheme}</span>}
+      {paper.assets.some(a=>a.role==="solutions") && <span>{t.solutions}</span>}
+    </> : <a href={href(lang,`r/${r.id}`)}>{study[lang].open}</a>}
+    {paper && !r.assets.some(a=>a.role==="scheme"||a.role==="solutions") && <span>{t.noAnswer}</span>}
+  </div>
+  <small>{r.credit}</small>
+</article>

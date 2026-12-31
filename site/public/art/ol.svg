@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs>
+<linearGradient id="blue" x2="0" y2="1"><stop stop-color="#5ba8ff"/><stop offset="1" stop-color="#1b62ce"/></linearGradient>
+<linearGradient id="pages"><stop stop-color="#afc8ee"/><stop offset=".35" stop-color="white"/><stop offset="1" stop-color="#deecff"/></linearGradient>
+<g id="book"><path d="M8 0h57l36-17H41Z" fill="currentColor"/><path d="M65 0l36-17V1L65 19Z" fill="currentColor"/><path d="M65 3l34-16V-1L65 15Z" fill="url(#pages)"/><path d="M65 0H7C-4 0-4 19 7 19h58Z" fill="currentColor"/><path d="M65 0H7C-4 0-4 19 7 19h58Z" fill="#154893" opacity=".2"/><path d="M10 8h24" stroke="white" stroke-linecap="round" stroke-width="4" opacity=".8"/></g>
+</defs>
+<ellipse cx="63" cy="109" rx="53" ry="7" fill="#769ed9" opacity=".2"/>
+<use href="#book" transform="translate(12 79) rotate(9)" color="#448dfd"/>
+<use href="#book" transform="translate(113 58) scale(-1 1) rotate(-10)" color="#ffbf40"/>
+<use href="#book" transform="translate(17 36) rotate(9)" color="#438cf3"/>
+<path d="M25 40l57 9v16L23 56q-8-6 2-16" fill="url(#blue)"/>
+<path d="M31 47l23 4" stroke="#d9ecff" stroke-width="4" stroke-linecap="round"/>
+<path d="M92 47l9-4v22l-4-2-5 6Z" fill="#eb6165"/>
+<path d="M52 25l39 6-7 3-39-6Z" fill="white" opacity=".75"/></svg>

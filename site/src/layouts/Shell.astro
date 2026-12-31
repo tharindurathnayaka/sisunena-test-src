@@ -1,0 +1,88 @@
+---
+import { Image } from "astro:assets";
+import logo from "../../../referaces/logo.jpeg";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/noto-sans-sinhala";
+import "@fontsource-variable/noto-sans-tamil";
+import "../styles/site.css";
+import Icon from "../components/Icon.astro";
+import { type Language, collections, directories, copy, href, info, languages } from "../i18n";
+interface Props { lang: Language; section?: string; title?: string; collection?: typeof collections[number] | typeof directories[number]; description?: string; demo?: boolean }
+const {lang, section="", title} = Astro.props;
+const t = copy[lang];
+const parent = Astro.props.collection ?? (section.startsWith("papers/") ? "papers" : undefined);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="description" content={Astro.props.description ?? t.intro}/>
+    {(section==="search" || Astro.props.demo) && <meta name="robots" content="noindex"/>}
+    <noscript><style>
+      @media(max-width:1160px){
+        header { position:static }
+        .bar { flex-wrap:wrap }
+        .bar .menu { display:none }
+        .bar #navigation { position:static;display:flex;order:4;flex-wrap:wrap;width:100%;gap:4px 14px;padding:0;box-shadow:none }
+      }
+    </style></noscript>
+    <title>{title ?? t.home} · Sisunena</title>
+  </head>
+  <body data-catalog="resources">
+    <a class="skip" href="#main">{t.skip}</a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" lang="en" href={href(lang)}>
+          <span><Image src={logo} alt="" width={160} loading="eager" /></span>Sisunena
+        </a>
+        <a class="find" href={href(lang,"search")} aria-label={t.search} aria-current={section==="search"?"page":undefined}><Icon name="search" size={22}/></a>
+        <button type="button" class="menu" aria-expanded="false" aria-controls="navigation"><Icon name="menu"/>{t.menu}</button>
+        <nav id="navigation" aria-label={t.nav}>
+          {(["", ...collections, ...directories] as const).map(path=>
+            <a href={href(lang,path)} aria-current={section===path?"page":parent===path?"location":undefined}>{t[path || "home"]}</a>
+          )}
+        </nav>
+        <nav class="languages" aria-label={t.language}>
+          {languages.map(code=><a lang={code} hreflang={code} href={href(code,section)} aria-current={lang===code?"true":undefined}>{code==="en"?"English":"සිංහල"}</a>)}
+        </nav>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      {title && <nav class="wrap trail" aria-label={t.trail}>
+        <a href={href(lang)}>{t.home}</a><Icon name="right" size={14}/>
+        {parent && <><a href={href(lang,parent)}>{t[parent]}</a><Icon name="right" size={14}/></>}
+        <span aria-current="page">{title}</span>
+      </nav>}
+      <slot/>
+    </main>
+    <footer>
+      <div class="wrap foot">
+        <span>© {t.copyright}</span>
+        <nav aria-label={t.footer}>{info.map(path=><a href={href(lang,path)}>{t[path]}</a>)}</nav>
+      </div>
+    </footer>
+    <script>
+      for (const link of document.querySelectorAll<HTMLAnchorElement>(".languages a")) {
+        link.search = location.search;
+        link.hash = location.hash;
+      }
+      const toggle = document.querySelector<HTMLButtonElement>(".menu");
+      if(toggle){
+        const setOpen = (value: boolean) => toggle.setAttribute("aria-expanded", String(value));
+        toggle.addEventListener("click",()=>setOpen(toggle.getAttribute("aria-expanded")!=="true"));
+        document.addEventListener("keydown", event=>{
+          if(event.key==="Escape" && toggle.getAttribute("aria-expanded")==="true"){
+            setOpen(false);
+            toggle.focus();
+          }
+        });
+        function closeOutside(event: Event) {
+          if(event.target instanceof Element && !event.target.closest(".menu,#navigation")) setOpen(false);
+        }
+        document.addEventListener("click",closeOutside);
+        document.addEventListener("focusin",closeOutside);
+      }
+    </script>
+  </body>
+</html>

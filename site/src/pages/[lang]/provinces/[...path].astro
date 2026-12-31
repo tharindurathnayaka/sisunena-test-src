@@ -1,0 +1,119 @@
+---
+import {provinces, subjectsFor} from "@sisunena/catalog";
+import Shell from "../../../layouts/Shell.astro";
+import Icon from "../../../components/Icon.astro";
+import ArchiveResults from "../../../components/ArchiveResults.astro";
+import {languages, type Language, href, copy} from "../../../i18n";
+import {paperCopy} from "../../../papers";
+import {regionUrl,groups as grades,type Choice} from "../../../regional";
+import {allGrades,subjects,years} from "../../../provincial";
+import "../../../styles/papers.css";
+
+export function getStaticPaths(){
+  const routes:Choice[]=[
+    {}, ...years.map(g=>({year:String(g.year)})),
+    ...[...provinces.keys()].map(province=>({province})),
+    ...allGrades.map(grade=>({grade})),
+    ...Object.keys(grades).map(level=>({level})),
+    ...subjects.map(s=>({subject:s.id})),
+    ...["si","en"].map(medium=>({medium})),
+    ...["1","2","3"].map(term=>({term})),
+  ];
+  return languages.flatMap(lang=>routes.map(scope=>({
+    params:{lang,path:regionUrl("",scope).slice(0,-1)||undefined},props:{scope}
+  })));
+}
+interface Props {scope:Choice}
+const {scope}=Astro.props;
+const lang=Astro.params.lang as Language;
+const root=href(lang,"provinces");
+const section=Astro.params.path?`provinces/${Astro.params.path}`:"provinces";
+const t=copy[lang], p=paperCopy[lang];
+const labels=lang==="en" ? {
+  provinces:"All provinces",grades:"All grades",terms:"All terms",
+  tamil:"Tamil medium is unavailable for provincial papers. Showing both available media. Choose Sinhala or English.",
+  removed:"A filter was unavailable for this selection and has been cleared."
+}:{
+  provinces:"සියලු පළාත්",grades:"සියලු ශ්‍රේණි",terms:"සියලු වාර",
+  tamil:"පළාත් ප්‍රශ්න පත්‍ර දෙමළ මාධ්‍යයෙන් නොමැත. දැනට මාධ්‍ය දෙකම පෙන්වයි. සිංහල හෝ ඉංග්‍රීසි තෝරන්න.",
+  removed:"මෙම තේරීමට නොගැළපෙන පෙරහනක් ඉවත් කරන ලදී."
+};
+const pickers=[
+  {field:"province",title:t.province,all:labels.provinces,items:[...provinces.values()]},
+  {field:"subject",title:p.subject,all:p.allSubjects,items:subjects}
+] as const;
+const options=[
+  {field:"medium",title:p.medium,items:[["",t.all],["si",t.medium.si],["en",t.medium.en]]},
+  {field:"term",title:t.term,items:[["",labels.terms],["1","1"],["2","2"],["3","3"]]}
+] as const;
+const title=scope.year ?? (scope.grade?`${t.grade} ${scope.grade}`:scope.level?t[scope.level as "ol"|"al"]:
+  scope.province?provinces.get(scope.province)?.[lang]:scope.subject?subjects.find(s=>s.id===scope.subject)?.[lang]:
+  scope.medium?t.medium[scope.medium as "en"|"si"]:scope.term?`${t.term} ${scope.term}`:t.provinces);
+const groups=years.map(({year,papers})=>({
+  year:String(year),
+  rows:papers.filter(r=>Object.entries(scope).every(([key,value])=>key==="year"||String(r[key as keyof typeof r])===value))
+    .sort((a,b)=>a.province.localeCompare(b.province)||a.grade-b.grade||a.subject.localeCompare(b.subject)||a.term-b.term)
+}));
+const facets=years.flatMap(g=>g.papers.map(r=>[String(r.year),r.level,r.subject,r.medium,String(r.grade),r.province,String(r.term)]));
+const count=(province:string)=>facets.filter(row=>(!province||row[5]===province)&&(!scope.year||scope.year===row[0])).length;
+---
+<Shell lang={lang} section={section} title={title} collection={section==="provinces"?undefined:"provinces"}>
+  <div class="wrap content archive regional" data-root={root} data-scope={JSON.stringify(scope)} data-facets={JSON.stringify(facets)}>
+    <div class="paper-heading">
+      <span class="paper-icon"><Icon name="provinces" size={31}/></span>
+      <div><h1>{t.provinces}</h1><p>{t.regional}</p></div>
+    </div>
+    <p class="unsupported-medium" role="status" hidden>{labels.tamil}</p>
+    <p class="removed-filter" role="status" hidden>{labels.removed}</p>
+    <div class="archive-grid">
+      <button class="toggle-filters" aria-controls="regional-filters" type="button" aria-expanded="false" hidden>
+        <span><strong>{p.filters}</strong><small></small></span><Icon name="down"/>
+      </button>
+      <nav id="regional-filters" class="filters" aria-label={p.filters}>
+        <div class="filter-title"><strong>{p.filters}</strong><a href={root}>{t.clear}</a></div>
+        {pickers.map(({field,title,all,items})=>
+          <>
+            <section>
+              <h2>{title}</h2>
+              <details class="subject-picker">
+                <summary>{items.find(s=>s.id===scope[field])?.[lang]??all}</summary>
+                <div>
+                  <a data-field={field} data-value="" data-label={all} href={root}>{all}{field==="province"&&<span>{count("")}</span>}</a>
+                  {items.map(s=><a data-field={field} data-value={s.id} data-label={s[lang]}
+                    data-grades={field==="subject"?allGrades.filter(g=>subjectsFor(Number(g)).some(item=>item.id===s.id)).join(" "):undefined}
+                    href={regionUrl(root,{[field]:s.id})} aria-current={scope[field]===s.id?"true":undefined}>
+                    {s[lang]}{field==="province"&&<span>{count(s.id)}</span>}
+                  </a>)}
+                </div>
+              </details>
+            </section>
+            {field==="province" && <section class="grade-list">
+              <h2>{t.grade}</h2>
+              <a class="all-grades" data-field="grade" data-value="" href={root} aria-current={!scope.grade&&!scope.level?"true":undefined}>{labels.grades}</a>
+              {(["ol","al"] as const).map(level=><div>
+                <a class="grade-level" data-field="level" data-value={level} href={regionUrl(root,{level})} aria-current={scope.level===level?"true":undefined}>
+                  {t[level]} · {t[`${level}Sub`]}
+                </a>
+                <div class="medium-list">
+                  {grades[level].map(grade=><a data-field="grade" data-value={grade} href={regionUrl(root,{grade})}
+                    aria-label={`${t.grade} ${grade}`} aria-current={scope.grade===grade?"true":undefined}>{grade}</a>)}
+                </div>
+              </div>)}
+            </section>}
+          </>)}
+        {options.map(({field,title,items})=><section>
+          <h2>{title}</h2>
+          <div class="medium-list">{items.map(([value,label])=>
+            <a data-field={field} data-value={value} data-label={field==="term" ? `${t.term} ${value}`:label} href={regionUrl(root,{[field]:value})}
+              aria-current={(scope[field]??"")===value?"true":undefined}>{label}</a>)}</div>
+        </section>)}
+      </nav>
+      <ArchiveResults lang={lang} root={root} groups={groups} year={scope.year} hasPapers={years.length>0} allUrl={regionUrl(root,{...scope,year:undefined})}/>
+    </div>
+  </div>
+</Shell>
+<script>
+  import {enhanceRegions} from "../../../regional";
+  const archive=document.querySelector<HTMLElement>(".regional");
+  if(archive)enhanceRegions(archive);
+</script>

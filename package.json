@@ -1,0 +1,49 @@
+{
+  "name": "sisunena",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "site",
+    "directory",
+    "packages/catalog"
+  ],
+  "engines": {
+    "node": ">=24.19.0",
+    "npm": ">=11"
+  },
+  "scripts": {
+    "admin": "node apps/publisher/start.mjs --open",
+    "test:admin": "node --test apps/publisher/*.test.mjs",
+    "test:admin:ui": "node apps/publisher/browser-test.mjs",
+    "dev": "npm run dev -w site",
+    "dev:directory": "npm run dev -w directory",
+    "lint": "biome lint packages scripts apps/publisher site/src directory/src site/astro.config.mjs directory/astro.config.mjs",
+    "typecheck": "tsc --noEmit && npm run check -w site -w directory",
+    "validate": "node scripts/validate.mjs",
+    "test": "node --test scripts/*.test.mjs",
+    "test:ui": "node scripts/interface.mjs",
+    "test:papers": "node scripts/papers-preview.mjs test",
+    "preview:papers": "node scripts/papers-preview.mjs serve",
+    "test:listings": "node scripts/directory-preview.mjs test",
+    "preview:listings": "node scripts/directory-preview.mjs serve",
+    "build:directory": "npm run build -w directory && node scripts/check-directory.mjs",
+    "build:integrated": "node scripts/build-integrated.mjs",
+    "directory:approve": "node scripts/placement.mjs approve",
+    "directory:withdraw": "node scripts/placement.mjs withdraw",
+    "build": "npm run build -w site -w directory",
+    "build:project": "node scripts/project-build.mjs",
+    "preview": "npm run preview -w site",
+    "preview:directory": "npm run preview -w directory",
+    "preview:project": "node scripts/project-build.mjs preview",
+    "verify": "npm run lint && npm run typecheck && npm run validate && npm test && npm run test:admin && npm run build && node scripts/check-output.mjs"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "^24.0.0",
+    "pdf-lib": "^1.17.1",
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
+    "typescript": "~5.9.3"
+  }
+}

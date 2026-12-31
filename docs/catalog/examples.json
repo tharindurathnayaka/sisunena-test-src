@@ -1,0 +1,238 @@
+[
+  {
+    "version": 2,
+    "kind": "paper",
+    "medium": "en",
+    "credit": "Illustration only • No real material or permission",
+    "updated": "2026-12-29",
+    "id": "sample-ol",
+    "level": "ol",
+    "subject": "mathematics",
+    "title": {
+      "en": "Mathematics • Central Province • Term 3"
+    },
+    "aliases": [
+      "maths",
+      "math"
+    ],
+    "series": "provincial",
+    "year": 2022,
+    "heldYear": 2023,
+    "province": "central",
+    "grade": 11,
+    "term": 3,
+    "assets": [
+      {
+        "key": "paper",
+        "role": "questions",
+        "bytes": 1248000,
+        "source": {
+          "provider": "drive",
+          "url": "https://drive.google.com/file/d/EXAMPLE_ONLY_ol/view"
+        }
+      },
+      {
+        "key": "answers",
+        "role": "solutions",
+        "source": {
+          "provider": "drive",
+          "url": "https://drive.google.com/file/d/EXAMPLE_ONLY_sol/view"
+        }
+      }
+    ]
+  },
+  {
+    "version": 2,
+    "kind": "paper",
+    "medium": "en",
+    "credit": "Illustration only • No real material or permission",
+    "updated": "2026-12-29",
+    "id": "sample-al",
+    "level": "al",
+    "subject": "physics",
+    "title": {
+      "en": "Physics • National examination"
+    },
+    "series": "national",
+    "year": 2023,
+    "syllabus": "current-at-exam",
+    "assets": [
+      {
+        "key": "paper",
+        "role": "questions",
+        "source": {
+          "provider": "drive",
+          "url": "https://drive.google.com/file/d/EXAMPLE_ONLY_physics/view"
+        }
+      },
+      {
+        "key": "marking",
+        "role": "scheme",
+        "source": {
+          "provider": "drive",
+          "url": "https://drive.google.com/file/d/EXAMPLE_ONLY_scheme/view"
+        }
+      }
+    ],
+    "related": [
+      "sample-lesson"
+    ]
+  },
+  {
+    "version": 2,
+    "kind": "paper",
+    "medium": "si",
+    "credit": "Illustration only • No real material or permission",
+    "updated": "2026-12-29",
+    "id": "sample-g5",
+    "level": "grade5",
+    "subject": "general",
+    "title": {
+      "si": "ශිෂ්‍යත්ව විභාගය",
+      "en": "Grade 5 Scholarship examination"
+    },
+    "series": "national",
+    "year": 2024,
+    "grade": 5,
+    "assets": [
+      {
+        "key": "q-1",
+        "role": "questions",
+        "part": "part-1",
+        "source": {
+          "provider": "drive",
+          "url": "https://drive.google.com/file/d/EXAMPLE_ONLY_part1/view"
+        }
+      },
+      {
+        "key": "q-2",
+        "role": "questions",
+        "part": "part-2",
+        "source": {
+          "provider": "drive",
+          "url": "https://drive.google.com/file/d/EXAMPLE_ONLY_part2/view"
+        }
+      }
+    ]
+  },
+  {
+    "version": 2,
+    "kind": "lesson",
+    "medium": "ta",
+    "credit": "Illustration only • No real material or permission",
+    "updated": "2026-12-29",
+    "id": "sample-lesson",
+    "level": "al",
+    "subject": "physics",
+    "title": {
+      "ta": "இயக்கம்",
+      "en": "Motion"
+    },
+    "topic": "motion",
+    "assets": [
+      {
+        "key": "watch",
+        "role": "video",
+        "seconds": 710,
+        "source": {
+          "provider": "youtube",
+          "videoId": "EXAMPLE0001"
+        }
+      },
+      {
+        "key": "read",
+        "role": "notes",
+        "source": {
+          "provider": "drive",
+          "url": "https://drive.google.com/file/d/EXAMPLE_ONLY_notes/view"
+        }
+      }
+    ],
+    "related": [
+      "sample-al"
+    ]
+  },
+  {
+    "version": 2,
+    "kind": "paper",
+    "medium": "si",
+    "credit": "Illustration only • No real material or permission",
+    "updated": "2026-12-29",
+    "id": "sample-g6",
+    "level": "ol",
+    "subject": "science",
+    "title": {
+      "si": "විද්‍යාව • බස්නාහිර පළාත • පළමු වාරය",
+      "en": "Science • Western Province • Term 1"
+    },
+    "series": "provincial",
+    "year": 2025,
+    "province": "western",
+    "grade": 6,
+    "term": 1,
+    "assets": [
+      {
+        "key": "paper",
+        "role": "questions",
+        "source": {
+          "provider": "site",
+          "path": "files/sample-g6/science.pdf"
+        }
+      }
+    ]
+  },
+  {
+    "version": 2,
+    "kind": "paper",
+    "medium": "en",
+    "credit": "Illustration only • No real material or permission",
+    "updated": "2026-12-29",
+    "id": "sample-g12",
+    "level": "al",
+    "subject": "physics",
+    "title": {
+      "en": "Physics • Southern Province • Term 2"
+    },
+    "series": "provincial",
+    "year": 2025,
+    "province": "southern",
+    "grade": 12,
+    "term": 2,
+    "assets": [
+      {
+        "key": "paper",
+        "role": "questions",
+        "source": {
+          "provider": "drive",
+          "url": "https://drive.google.com/file/d/EXAMPLE_ONLY_g12/view"
+        }
+      }
+    ]
+  },
+  {
+    "version": 2,
+    "kind": "paper",
+    "medium": "ta",
+    "credit": "Illustration only • No real material or permission",
+    "updated": "2026-12-29",
+    "id": "sample-national-ol",
+    "level": "ol",
+    "subject": "mathematics",
+    "title": {
+      "ta": "கணிதம்",
+      "en": "Mathematics • National examination"
+    },
+    "series": "national",
+    "year": 2023,
+    "assets": [
+      {
+        "key": "paper",
+        "role": "questions",
+        "source": {
+          "provider": "drive",
+          "url": "https://drive.google.com/file/d/EXAMPLE_ONLY_ol_ta/view"
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,48 @@
+.learning-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 18px;
+}
+.learning-links a {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  text-decoration: none;
+  background: linear-gradient(115deg, #f4f9ff, white);
+}
+.learning-links a:hover {
+  border-color: currentColor;
+  box-shadow: 0 5px 18px #123b7212;
+}
+.learning-links span {
+  display: grid;
+  place-items: center;
+  background: #deedff;
+  border-radius: 17px;
+  min-width: 58px;
+  height: 58px;
+}
+.learning-links a:last-child span {
+  background: #e5f7f2;
+  color: #087563;
+}
+.learning-links div {
+  flex: 1;
+  color: var(--muted);
+  font-size: 14px;
+}
+.learning-links strong {
+  display: block;
+  color: var(--navy);
+  font-size: 20px;
+  margin-bottom: 3px;
+}
+@media (max-width: 480px) {
+  .learning-links a {
+    padding: 16px;
+    gap: 12px;
+  }
+}

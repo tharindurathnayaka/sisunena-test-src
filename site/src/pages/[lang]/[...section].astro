@@ -1,0 +1,38 @@
+---
+import Shell from "../../layouts/Shell.astro";
+import Home from "../../components/Home.astro";
+import Guide from "../../components/Guide.astro";
+import Browse from "../../components/Browse.astro";
+import { type Language, languages, href, collections, info, levels, copy } from "../../i18n";
+import Icon from "../../components/Icon.astro";
+import {subjectsFor} from "@sisunena/catalog";
+
+export function getStaticPaths(){
+  return languages.flatMap(lang=>[undefined, "search", ...info, ...levels.map(l=>`levels/${l}`)].map(section=>({params:{lang,section}})));
+}
+const lang = Astro.params.lang as Language;
+const {section} = Astro.params;
+const guide = info.find(value=>section===value);
+const level = levels.find(value=>section===`levels/${value}`);
+const t = copy[lang];
+const title = t[guide ?? level ?? "search"];
+---
+{!section ? <Home lang={lang}/> :
+<Shell lang={lang} section={section} title={title}>
+  <div class="wrap content inner">
+    <h1>{title}</h1>
+    {guide ? <Guide lang={lang} section={guide}/> : level ?
+      <>
+        <p>{t[`${level}Sub` as `${typeof level}Sub`]} · {t.select}</p>
+        <div class="tiles links">
+          {collections.filter(c=>c!=="provinces" || level!=="grade5").map(c=>
+            <a href={href(lang,c==="provinces" ? `provinces/level/${level}` : `${c}/${level}`)}><Icon name={c} size={26}/>{t[c]}<Icon name="arrow"/></a>)}
+        </div>
+        <section class="block">
+          <h2>{t.subjects}</h2>
+          <div class="options">{subjectsFor(level).map(subject=>
+            <a href={`${href(lang,"search")}?level=${level}&subject=${subject.id}`}>{subject[lang]}</a>)}</div>
+        </section>
+      </> : <Browse lang={lang}/>}
+  </div>
+</Shell>}

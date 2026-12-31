@@ -1,0 +1,59 @@
+---
+import type { Language } from "../i18n";
+import {copy,href} from "../i18n";
+import {study} from "../study";
+interface Props {lang:Language; resourceId:string; fileKey:string; name:string; url:string}
+const {lang,resourceId,fileKey,name,url}=Astro.props;
+const l=study[lang];
+const report=[`Sisunena · ${name}`,`${l.resource} · ${resourceId}`,`${l.asset} · ${fileKey}`,`${l.page} · ${href(lang,`r/${resourceId}`)}#file-${fileKey}`,`${l.issue} · `].join("\n");
+---
+<details class="report" data-copied={l.copied} data-manual={l.manual}>
+  <summary>{copy[lang].flag} · {name}</summary>
+  <div>
+    <p>{l.note}</p>
+    <a href={url} rel="noreferrer">{l.retry} · {name}</a>
+    <label hidden>{l.issue}
+      <select>
+        {[l.unavailable,l.permission,l.wrong].map(issue=><option>{issue}</option>)}
+      </select>
+    </label>
+    <textarea aria-label={copy[lang].flag} readonly rows="5" data-base={report}>{report+l.unavailable}</textarea>
+    <button type="button" hidden>{l.report}</button>
+    <span role="status"></span>
+  </div>
+</details>
+<script>
+  for(const panel of document.querySelectorAll<HTMLElement>(".report")){
+    const box=panel.querySelector("textarea");
+    const select=panel.querySelector("select");
+    const button=panel.querySelector("button");
+    const status=panel.querySelector('[role="status"]');
+    const label=panel.querySelector("label");
+    if(!box||!select||!button||!status||!label)continue;
+    label.hidden=button.hidden=false;
+    const update=()=>{
+      box.value=box.dataset.base?.replace(/( · )\//, `$1${location.origin}/`)+select.value;
+      status.textContent="";
+    };
+    update();
+    select.addEventListener("change",update);
+    button.addEventListener("click",async()=>{
+      try{
+        await navigator.clipboard.writeText(box.value);
+        status.textContent=panel.dataset.copied??"";
+      }catch{
+        box.select();
+        status.textContent=panel.dataset.manual??"";
+      }
+    });
+  }
+</script>
+<style>
+  .report{font-size:14px;margin:-4px 0 22px;color:var(--muted)}
+  summary{cursor:pointer;color:var(--blue);font-weight:650;padding:7px 0}
+  .report>div{padding:18px;background:#f3f8ff;border-radius:14px}
+  p{margin-bottom:12px}
+  label:not([hidden]){display:block;margin-top:15px;font-weight:700}
+  textarea,select{display:block;border:1px solid #c3d5ec;border-radius:9px;color:var(--navy);background:white;width:100%;margin:8px 0 12px;padding:10px;font:inherit}
+  button{background:var(--blue);color:white;border-radius:9px;font-weight:700;min-height:44px;padding:8px 15px;margin-right:12px}
+</style>

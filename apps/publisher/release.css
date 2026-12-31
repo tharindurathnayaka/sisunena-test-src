@@ -1,0 +1,82 @@
+#releases {
+  width: 100%;
+  margin-top: 10px;
+}
+#release-open {
+  margin-left: auto;
+}
+#release {
+  width: min(700px, 94vw);
+  padding: 26px;
+  overflow-wrap: anywhere;
+}
+#release .mode-box {
+  margin: 18px 0;
+  padding: 18px;
+  border-radius: 14px;
+  background: #edf5ff;
+  color: #174574;
+}
+#release p {
+  margin: 6px 0;
+  font-size: 13px;
+}
+#release button:not(#release-close),
+#release a {
+  display: inline-block;
+  margin: 9px 10px 0 0;
+}
+#release a {
+  font-size: 13px;
+}
+#release code {
+  display: block;
+  padding: 4px 0;
+  color: #455d7c;
+}
+#release h3 {
+  font-size: 16px;
+  margin: 0 0 6px;
+}
+#release .tag {
+  margin-left: 12px;
+}
+#history details {
+  margin-top: 12px;
+  font-size: 12px;
+}
+#history h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#history .tag {
+  margin-left: 0;
+}
+#pending-release {
+  padding: 14px 0 20px;
+}
+#history article {
+  border-top: 1px solid var(--line);
+  padding: 18px 0;
+}
+#release-error,
+#history article p {
+  color: #a13c0a;
+}
+#release-status {
+  color: #09644b;
+  font-weight: 700;
+}
+#account span {
+  display: block;
+}
+@media (max-width: 760px) {
+  #preview .row {
+    flex-wrap: wrap;
+  }
+  #releases {
+    margin-top: 0;
+  }
+}

@@ -1,0 +1,20 @@
+---
+import Shell from "../layouts/Shell.astro";
+import Search from "../components/Search.astro";
+import {copy,href} from "../i18n";
+---
+<Shell lang="en" title="404">
+  <div class="wrap content inner">
+    <h1>{copy.en.missing}</h1>
+    <p>{copy.en.missingInfo}</p>
+    <Search lang="en"/>
+    <div class="prose">
+      <a href={href("en")}>{copy.en.back}</a>
+      <div lang="si">
+        <h2>{copy.si.missing}</h2>
+        <p>{copy.si.missingInfo}</p>
+        <a href={href("si")}>{copy.si.back}</a>
+      </div>
+    </div>
+  </div>
+</Shell>

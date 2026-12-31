@@ -1,0 +1,12 @@
+---
+import { type Language, href, copy } from "../i18n";
+import Icon from "./Icon.astro";
+interface Props { lang: Language }
+const {lang} = Astro.props;
+const t = copy[lang];
+---
+<search><form class="search-box" action={href(lang,"search")} method="get">
+  <Icon name="search" size={23} />
+  <input id="query" name="q" type="search" maxlength="140" aria-label={t.hint} placeholder={lang==="si"?"විෂය, විභාගය හෝ වසර":"Subject, exam or year"} />
+  <button type="submit">{t.search}</button>
+</form></search>

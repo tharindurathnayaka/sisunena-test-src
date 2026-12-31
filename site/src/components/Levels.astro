@@ -1,0 +1,17 @@
+---
+import {type Language, levels, base, href, copy} from "../i18n";
+import Icon from "./Icon.astro";
+interface Props {lang: Language; collection?: "lessons"}
+const {lang,collection} = Astro.props;
+const t = copy[lang];
+---
+<section class="block">
+  <h2>{t.browse}</h2>
+  <div class="tiles">
+    {levels.map(level=><a class:list={["tile",level]} href={href(lang,`${collection ?? "levels"}/${level}`)}>
+      <img src={`${base}art/${level}.svg`} alt="" width="100" height="100"/>
+      <span><strong>{t[level]}</strong>{t[`${level}Sub`]}</span>
+      <Icon name="arrow" size={22}/>
+    </a>)}
+  </div>
+</section>

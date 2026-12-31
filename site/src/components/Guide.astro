@@ -1,0 +1,24 @@
+---
+import {type Language, type info, copy, href} from "../i18n";
+interface Props {lang: Language; section: typeof info[number]}
+const {lang,section} = Astro.props;
+const t=copy[lang];
+const pages = {
+  en:{
+    about:["Sisunena is a free study library for Sri Lankan students preparing for the Grade 5 Scholarship, O/L and A/L exams.","Browse national past papers, provincial term tests and lessons. Switching between English and Sinhala changes the menus. Each resource has its own study medium."],
+    help:["Choose your level on the home page or search for a subject or exam year. National exam papers are under Past papers. For school term tests, choose Provincial papers.","Choose Open PDF to read a file or Download PDF to save it. If only Open in Google Drive appears, use Download inside Drive when the owner allows it. Google Drive and YouTube links open on those services and may use mobile data.","If a link fails, check your connection and try again. For a correction, share the page address, paper title and file name with the Sisunena administrator. Leave out personal information."],
+    privacy:["You can browse without an account. This site does not ask for student profiles or use advertising trackers.","Search terms appear in the address bar and may be included in browser history, shared links and hosting logs. Avoid entering personal details.","When you follow a Google Drive or YouTube link, that service handles your visit under its own privacy policy."],
+    rights:["Credit appears with each resource. The original authors and publishers retain their rights. Check the owner’s terms before reusing or sharing material.","To request a correction or removal, send the Sisunena administrator the page address, the affected file, your connection to the material and a short explanation. Use a private channel and omit student details."],
+  },
+  si:{
+    about:["සිසුනැණ යනු ශ්‍රී ලංකාවේ 5 ශ්‍රේණිය ශිෂ්‍යත්ව, සාමාන්‍ය පෙළ හා උසස් පෙළ විභාග සඳහා සූදානම් වන සිසුන්ට නොමිලේ භාවිත කළ හැකි අධ්‍යාපනික පුස්තකාලයකි.","ජාතික විභාග ප්‍රශ්න පත්‍ර, පළාත් වාර පරීක්ෂණ සහ පාඩම් මෙහි සෙවිය හැකිය. අඩවියේ භාෂාව වෙනස් කළත් එක් එක් ගොනුවේ භාෂා මාධ්‍යය වෙනස් නොවේ."],
+    help:["මුල් පිටුවෙන් විභාගය තෝරන්න. නැතිනම් විෂය හෝ වසර අනුව සොයන්න. ජාතික විභාග සඳහා පසුගිය විභාග පත්‍ර ද වාර පරීක්ෂණ සඳහා පළාත් ප්‍රශ්න පත්‍ර ද තෝරන්න.","ගොනුව කියවීමට PDF විවෘත කරන්න තෝරන්න. සුරැකීමට PDF බාගන්න තෝරන්න. Google Drive සබැඳිය පමණක් තිබේ නම් හිමිකරු අවසර දී ඇති විට එහි බාගැනීමේ විකල්පය භාවිත කරන්න. Google Drive සහ YouTube සබැඳි එම සේවාවල විවෘත වන අතර ජංගම දත්ත වැය විය හැකිය.","සබැඳිය ක්‍රියා නොකරන්නේ නම් අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න. නිවැරදි කිරීමක් සඳහා පිටුවේ ලිපිනය, ප්‍රශ්න පත්‍රයේ නම හා ගොනුවේ නම සිසුනැණ පරිපාලක වෙත දන්වන්න. පෞද්ගලික තොරතුරු එවන්න එපා."],
+    privacy:["ගිණුමකින් තොරව අඩවිය භාවිත කළ හැකිය. සිසුන්ගේ පැතිකඩ තොරතුරු ඉල්ලීමක් හෝ දැන්වීම් සඳහා භාවිතය නිරීක්ෂණය කිරීමක් සිදු නොකෙරේ.","සෙවුම් වචන පිටුවේ ලිපිනයෙහි දිස් වේ. ඒවා බ්‍රවුසර ඉතිහාසයේ, බෙදාගත් සබැඳිවල සහ සේවාදායක වාර්තාවල තිබිය හැකි නිසා පෞද්ගලික තොරතුරු ඇතුළත් නොකරන්න.","Google Drive හෝ YouTube සබැඳි විවෘත කළ විට අදාළ සේවාවේ පෞද්ගලිකත්ව ප්‍රතිපත්තිය බලපායි."],
+    rights:["එක් එක් ගොනුවේ මූලාශ්‍රය සඳහන් වේ. අයිතිය මුල් කතුවරුන් හා ප්‍රකාශකයන් සතුය. නැවත භාවිතයට හෝ බෙදා ගැනීමට පෙර හිමිකරුගේ කොන්දේසි බලන්න.","නිවැරදි කිරීමක් හෝ ඉවත් කිරීමක් සඳහා පිටුවේ ලිපිනය, ගොනුවේ නම, ඒ සඳහා ඔබට ඇති සම්බන්ධය සහ කෙටි පැහැදිලි කිරීමක් සිසුනැණ පරිපාලක වෙත පෞද්ගලිකව යවන්න. සිසුන්ගේ තොරතුරු ඇතුළත් නොකරන්න."],
+  }
+};
+---
+<div class="prose">
+  {pages[lang][section].map(text=><p>{text}</p>)}
+  <a href={href(lang)}>{t.back}</a>
+</div>

@@ -1,0 +1,48 @@
+---
+import { subjects } from "@sisunena/catalog";
+import Shell from "../layouts/Shell.astro";
+import Search from "./Search.astro";
+import Levels from "./Levels.astro";
+import Resources from "./Resources.astro";
+import {type Language, base, href, copy, directories} from "../i18n";
+import Icon from "./Icon.astro";
+import "../styles/learning.css";
+import {resources} from "../library";
+interface Props { lang: Language }
+const {lang} = Astro.props;
+const t = copy[lang];
+const recent = [...resources].sort((a,b)=>b.updated.localeCompare(a.updated)).slice(0,6);
+---
+<Shell lang={lang}>
+  <section class="hero">
+    <div class="wrap intro">
+      <div>
+        <h1>{t.headline}<br/><span>{t.accent}{t.end}</span></h1>
+        <p>{t.intro}</p>
+        <Search lang={lang}/>
+        <div class="quick">
+          <strong>{t.quick}</strong>
+          {["mathematics","science","english"].map(id=>subjects.has(id) && <a href={`${href(lang,"search")}?subject=${id}`}>{subjects.get(id)?.[lang]}</a>)}
+        </div>
+      </div>
+      <img class="study" src={`${base}art/study.svg`} width="560" height="400" alt=""/>
+    </div>
+  </section>
+  <div class="wrap content">
+    <Levels lang={lang}/>
+    <section class="block">
+      <h2>{t.moreLearning}</h2>
+      <div class="learning-links">
+        {directories.map(key => <a href={href(lang,key)}>
+          <span><Icon name={key} size={30}/></span>
+          <div><strong>{t[key]}</strong>{t[`${key}Sub`]}</div>
+          <Icon name="arrow" size={22}/>
+        </a>)}
+      </div>
+    </section>
+    <section class="block">
+      <h2>{t.latest}</h2>
+      <Resources lang={lang} items={recent}/>
+    </section>
+  </div>
+</Shell>

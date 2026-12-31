@@ -1,0 +1,58 @@
+---
+import {type Language,collections,base,copy,href} from "../i18n";
+import {study} from "../study";
+import {chunks} from "../index-data";
+import Search from "./Search.astro";
+import Icon from "./Icon.astro";
+import "../styles/search.css";
+
+interface Props {lang:Language}
+const {lang}=Astro.props;
+const t=copy[lang], l=study[lang];
+const manifest=chunks.map(({file,count})=>({url:`${base}data/${file}`,count}));
+---
+<div class="finder" data-index={JSON.stringify(manifest)}>
+  <p>{t.searchInfo}</p>
+  <Search lang={lang}/>
+  <noscript><p>{l.js}</p></noscript>
+  <div class="load-status" hidden>
+    <p role="status"></p>
+    <button type="button" hidden>{l.retry}</button>
+  </div>
+  <div class="find-grid" hidden>
+    <button type="button" class="filter-switch" aria-expanded="false" aria-controls="filters">
+      <Icon name="menu" size={17}/>{l.filters} <span></span><Icon name="down" size={16}/>
+    </button>
+    <aside id="filters">
+      <div class="filter-head"><h2>{l.filters}</h2>
+        <a class="reset" href={href(lang,"search")}>{l.reset}</a>
+      </div>
+      <div class="fields"></div>
+    </aside>
+    <section class="search-output">
+      <div class="result-head">
+        <h2 aria-live="polite" aria-atomic="true">{l.count}</h2>
+        <label>{l.sort}
+          <select name="sort">
+            {(["relevance","newest","updated"] as const).map(value=><option value={value}>{l[value]}</option>)}
+          </select>
+        </label>
+      </div>
+      <div class="tags"></div>
+      <p class="conflict" hidden>{l.unsupported}</p>
+      <div class="hits"></div>
+      <div class="empty" hidden><Icon name="book" size={28}/>
+        <div><h3>{t.noResults}</h3><p></p><a class="reset" href={href(lang,"search")}>{l.reset}</a></div>
+      </div>
+      <button type="button" class="more" hidden>{l.more}</button>
+    </section>
+  </div>
+  <nav class="fallback" aria-label={t.resources}>
+    {collections.map(c=><a href={href(lang,c)}><Icon name={c}/>{t[c]} <Icon name="arrow" size={16}/></a>)}
+  </nav>
+</div>
+<script>
+  import {startSearch} from "../finder";
+  const finder=document.querySelector<HTMLElement>(".finder");
+  if(finder)startSearch(finder);
+</script>

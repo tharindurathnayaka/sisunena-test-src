@@ -1,0 +1,95 @@
+---
+import { subjects } from "@sisunena/catalog";
+import { labels } from "./labels";
+import { snapshot, category, link, type Language, type Section } from "./snapshot";
+import "./gallery.css";
+
+interface Props { lang: Language; section: Section; id?: string; integrated?: boolean; missing?: boolean }
+const {lang,section,id,integrated,missing} = Astro.props;
+const t = labels[lang];
+const { listings, demo, contact, today } = snapshot;
+const rows = missing ? [] : listings.filter(row =>
+  (!section || category(row) === section) && (!id || row.id === id));
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const url = (group:Section, key?:string) => base + link(lang,group,key).slice(1);
+const tabs:Section[] = integrated ? ["classes","courses"] : ["","classes","courses"];
+const date = new Intl.DateTimeFormat(lang === "si" ? "si-LK" : "en-GB", {
+  day:"numeric", month:"short", year:"numeric", timeZone:"Asia/Colombo"
+});
+const title = t[section || "title"];
+---
+<div class="placements" data-day={today} data-manifest={today ? `${base}manifest.json` : undefined}>
+  {demo && <p class="placement-demo">{t.demo}</p>}
+  <div class="wrap">
+    <p class="warning" role="status" hidden>{t.stale}</p>
+    {id || missing ?
+      <a class="return" href={url(section)}>← {section ? t[section] : t.back}</a> :
+      <>
+        <h1>{title}</h1>
+        <div class="pick">
+          <nav class="tabs" aria-label={t.nav}>{tabs.map(s =>
+            <a href={url(s)} aria-current={s===section?"page":undefined}>{t[s || "home"]}</a>)}</nav>
+          {!!rows.length && <span><b data-total>{rows.length}</b> {t.active}</span>}
+        </div>
+      </>}
+    <div class:list={["posters",{detail:!!id}]}>
+      {rows.map((row,index) => {
+        const label = row.title[lang];
+        const subject = subjects.get(row.subject)?.[lang] ?? row.subject.replaceAll("-"," ");
+        const level = t.levels[row.audience];
+        const languages = row.medium.map(m=>t.languages[m]).join(", ");
+        const mode = t.formats[row.mode];
+        const fee = row.feeLkr !== undefined && row.feePeriod ?
+          (row.feeLkr === 0 ? t.free : `LKR ${row.feeLkr.toLocaleString("en-GB")} / ${t[row.feePeriod]}`) : undefined;
+        const poster = `${base}banners/${row.id}-${row.bannerHash.slice(0,16)}`;
+        const facts = [
+          [t.subject,subject],[t.level,level],[t.medium,languages],[t.mode,mode],
+          [t.area,row.area?.[lang]],[t.schedule,row.schedule[lang]],
+          [t.dates,[row.startsOn,row.endsOn].map(day=>date.format(new Date(day))).join(" – ")],
+          [t.fee,fee],
+        ];
+        return <article data-listing={row.id} data-start={row.startsOn} data-end={row.endsOn}>
+          {id ? <>
+            <div class="large-poster">
+              <a href={`${poster}.webp`}><img src={`${poster}.webp`} alt={label}/><span>{t.open} ↗</span></a>
+            </div>
+            <div class="full-copy">
+              <span class="paid">{t.paid}</span>
+              <h1>{label}</h1>
+              <div class="reference">
+                <code>{row.id}</code>
+                <button type="button" hidden data-copy={row.id} data-success={t.copied} data-failure={t.failed}>{t.copy}</button>
+                <span class="feedback" role="status"></span>
+              </div>
+              <p>{row.summary[lang]}</p>
+              <dl>{facts.map(([name,value])=>value && <div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+              {contact && <aside>
+                <h2>{t.enquiry}</h2>
+                <p>{t.quote}</p>
+                <a class="contact" href={(contact.includes("@")?"mailto:":"tel:")+contact}>{contact}</a>
+              </aside>}
+            </div>
+          </> :
+            <a class="more" href={url(category(row),row.id)}>
+              <div class="poster"><img src={`${poster}-card.webp`} loading={index<4?"eager":"lazy"} alt={label}/></div>
+              <div class="caption">
+                <span class="paid">{t.paid}</span>
+                <h2>{label}</h2>
+                <p>{level} · {subject}</p>
+                <div class="pills"><span>{languages}</span><span>{mode}</span>{row.area && <span>{row.area[lang]}</span>}</div>
+                {fee && <strong>{fee}</strong>}
+                <span class="show">{t.details} <span aria-hidden="true">→</span></span>
+              </div>
+            </a>}
+        </article>
+      })}
+    </div>
+    <div class="vacant" hidden={rows.length>0}>
+      {missing || id ? <><h1>{t.unavailable}</h1><a href={url(section)}>{t.back}</a></> :
+        <><h2>{t.empty}</h2><p>{t.later}</p></>}
+      {missing && <a lang="si" href="/si/">{labels.si.back}</a>}
+    </div>
+    {!!rows.length && <p class="disclosure">{t.note}</p>}
+  </div>
+</div>
+<script src="./directory.ts"></script>

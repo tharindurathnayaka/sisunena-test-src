@@ -1,0 +1,12 @@
+---
+import Directory from "../../Directory.astro";
+import { pages } from "../../snapshot";
+
+export function getStaticPaths() {
+  return pages.map(({ lang, section, id }) => ({
+    params: { lang, path: [section, id].filter(Boolean).join("/") || undefined },
+    props: { lang, section, id },
+  }));
+}
+---
+<Directory {...Astro.props} />

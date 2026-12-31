@@ -1,0 +1,25 @@
+---
+import {type Paper, subjects, provinces} from "@sisunena/catalog";
+import {type Language, copy, href} from "../i18n";
+import {examDate, paperCopy, titleLanguage} from "../papers";
+import Icon from "./Icon.astro";
+
+interface Props {lang:Language; paper:Paper}
+const {lang, paper}=Astro.props;
+const t=copy[lang], p=paperCopy[lang];
+const answers = [...new Set(paper.assets.filter(a=>a.role!=="questions").map(a=>t[a.role]))];
+const titleLang = titleLanguage(paper,lang);
+const regional = paper.series==="provincial" ? paper : null;
+---
+<article class="paper-row" data-paper={paper.id} data-level={paper.level} data-subject={paper.subject} data-medium={paper.medium}
+  data-grade={regional?.grade} data-province={regional?.province} data-term={regional?.term}>
+  <div>
+    <div class="paper-meta"><strong>{examDate(paper,lang)}</strong>
+      {regional ? <><span>{provinces.get(regional.province)?.[lang]}</span><span>{t.grade} {regional.grade}</span><span>{t.term} {regional.term}</span></> : <span>{t[paper.level]}</span>}
+      <span>{t.medium[paper.medium]}</span>
+    </div>
+    <h3 lang={titleLang}>{paper.title[titleLang]}</h3>
+    <p>{subjects.get(paper.subject)?.[lang]} · PDF · {answers.join(" · ") || t.noAnswer}</p>
+  </div>
+  <a class="view-paper" href={href(lang,`r/${paper.id}`)}>{p.view}<Icon name="arrow" size={17}/></a>
+</article>

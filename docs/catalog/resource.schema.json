@@ -1,0 +1,479 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Learning resource v2",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 2
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "kind": {
+      "enum": ["paper", "lesson"]
+    },
+    "level": {
+      "enum": ["al", "ol", "grade5"]
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "medium": {
+      "enum": ["si", "ta", "en"]
+    },
+    "title": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "si": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "\\S"
+        },
+        "ta": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "\\S"
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "\\S"
+        }
+      },
+      "required": [],
+      "minProperties": 1
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "\\S"
+      },
+      "minItems": 1,
+      "maxItems": 30,
+      "uniqueItems": true
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "\\S"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date"
+    },
+    "series": {
+      "enum": ["national", "provincial"]
+    },
+    "year": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2099
+    },
+    "heldYear": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2099
+    },
+    "province": {
+      "enum": ["central", "eastern", "north-central", "northern", "north-western", "sabaragamuwa", "southern", "uva", "western"]
+    },
+    "grade": {
+      "enum": [5, 6, 7, 8, 9, 10, 11, 12, 13]
+    },
+    "term": {
+      "enum": [1, 2, 3]
+    },
+    "syllabus": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "summary": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": { "enum": ["si","ta","en"] },
+      "additionalProperties": { "type":"string", "pattern":"\\S", "maxLength": 1200 }
+    },
+    "goals": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": { "enum": ["si","ta","en"] },
+      "additionalProperties": {
+        "type":"array", "minItems":1, "maxItems":8,
+        "items":{ "type":"string", "pattern":"\\S", "maxLength":240 }
+      }
+    },
+    "topic": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "related": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60,
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+      },
+      "minItems": 1,
+      "maxItems": 12,
+      "uniqueItems": true
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/asset"
+      },
+      "minItems": 1,
+      "maxItems": 12,
+      "uniqueItems": true
+    }
+  },
+  "required": ["version", "id", "kind", "level", "subject", "medium", "title", "credit", "updated", "assets"],
+  "allOf": [
+    {
+      "if": {
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "const": "paper"
+          }
+        }
+      },
+      "then": {
+        "required": ["year", "series"],
+        "properties": {
+          "topic": false,
+            "summary": false,
+            "goals": false,
+          "assets": {
+            "contains": {
+              "properties": {
+                "role": {
+                  "const": "questions"
+                }
+              }
+            },
+            "items": {
+              "properties": {
+                "role": {
+                  "enum": ["questions", "scheme", "solutions"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "required": ["topic"],
+        "properties": {
+          "series": false,
+          "year": false,
+          "heldYear": false,
+          "term": false,
+          "province": false,
+          "assets": {
+            "contains": {
+              "properties": {
+                "role": {
+                  "enum": ["video", "notes"]
+                }
+              }
+            },
+            "items": {
+              "properties": {
+                "role": {
+                  "enum": ["video", "notes", "transcript", "practice"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["series"],
+        "properties": {
+          "series": {
+            "const": "provincial"
+          }
+        }
+      },
+      "then": {
+        "required": ["grade", "province", "term"],
+        "properties": {
+          "level": {
+            "enum": ["al", "ol"]
+          },
+          "medium": {
+            "enum": ["si", "en"]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "province": false,
+          "term": false
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["level"],
+        "properties": {
+          "level": {
+            "const": "grade5"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "grade": {
+            "enum": [5]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["level"],
+        "properties": {
+          "level": {
+            "const": "ol"
+          }
+        }
+      },
+      "then": {
+        "if": {
+          "required": ["series"],
+          "properties": {
+            "series": {
+              "const": "provincial"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "grade": {
+              "enum": [6, 7, 8, 9, 10, 11]
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "grade": {
+              "enum": [10, 11]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["level"],
+        "properties": {
+          "level": {
+            "const": "al"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "grade": {
+            "enum": [12, 13]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["medium"],
+        "properties": {
+          "medium": {
+            "const": "si"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "title": {
+            "required": ["si"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["medium"],
+        "properties": {
+          "medium": {
+            "const": "ta"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "title": {
+            "required": ["ta"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["medium"],
+        "properties": {
+          "medium": {
+            "const": "en"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "title": {
+            "required": ["en"]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+        },
+        "role": {
+          "enum": ["questions", "scheme", "solutions", "video", "notes", "practice", "transcript"]
+        },
+        "part": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source": {
+          "type": "object"
+        }
+      },
+      "required": ["key", "role", "source"],
+      "allOf": [
+        {
+          "if": {
+            "required": ["role"],
+            "properties": {
+              "role": {
+                "const": "video"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "$ref": "#/$defs/youtube"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "source": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/site"
+                  },
+                  {
+                    "$ref": "#/$defs/drive"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "site": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "const": "site"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "pattern": "^files/[a-z0-9-]+/[a-z0-9-]+\\.pdf$"
+        }
+      },
+      "required": ["provider", "path"]
+    },
+    "drive": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "const": "drive"
+        },
+        "webContentLink": {
+          "description": "Optional public browser download URL returned by Drive for this same file.",
+          "type": "string",
+          "maxLength": 1000,
+          "pattern": "^https://(drive\\.google\\.com/uc|drive\\.usercontent\\.google\\.com/download)\\?[A-Za-z0-9_=&-]+$"
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^https://drive\\.google\\.com/file/d/[a-zA-Z0-9_-]+/view(\\?(usp=[a-zA-Z0-9_-]+(&resourcekey=[a-zA-Z0-9_-]+)?|resourcekey=[a-zA-Z0-9_-]+))?$"
+        }
+      },
+      "required": ["provider", "url"]
+    },
+    "youtube": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "const": "youtube"
+        },
+        "videoId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]{11}$"
+        }
+      },
+      "required": ["provider", "videoId"]
+    }
+  }
+}

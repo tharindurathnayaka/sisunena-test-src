@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sisunena Admin</title>
+<link rel="icon" href="/logo.jpeg">
+<link rel="stylesheet" href="/editor.css">
+<link rel="stylesheet" href="/release.css">
+<script type="module" src="/editor.mjs"></script>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand"><span><img src="/logo.jpeg" alt=""></span>Sisunena <small class="tag">Admin</small></div>
+  <span class="local">Local workspace</span>
+  <div class="actions"><span id="status" role="status">Loading…</span>
+    <button type="button" id="save" disabled>Save draft</button>
+    <button type="button" id="prepare" class="primary" disabled>Prepare preview →</button>
+  </div>
+</div></header>
+<main>
+  <aside class="library">
+    <button type="button" class="primary" id="new">＋ New draft</button>
+    <button type="button" id="releases">Release history</button>
+    <div class="row"><h2>My drafts</h2><span id="count"></span></div>
+    <input id="search" type="search" placeholder="Search drafts…" aria-label="Find drafts">
+    <nav id="drafts" aria-label="Drafts"></nav>
+    <details id="repos"><summary>Repository settings</summary><div id="targets"></div></details>
+  </aside>
+  <section id="editor">
+    <div class="row"><h1 id="heading">New draft</h1><button type="button" class="text" id="duplicate">Duplicate</button></div>
+    <fieldset id="types" aria-label="Content type"></fieldset>
+    <p role="alert" id="alert" hidden></p>
+    <div id="fields"></div>
+  </section>
+  <aside id="review">
+    <section class="panel"><div class="row"><h2>Student preview</h2><div class="toggle" id="language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="si" aria-pressed="false">සිං</button></div></div>
+      <div id="card"></div>
+    </section>
+    <section class="panel"><h2>Proposed change</h2><div id="plan"></div>
+      <details><summary>View catalog JSON</summary><pre id="json"></pre></details>
+    </section>
+    <section id="checks" class="panel" aria-live="polite"></section>
+  </aside>
+</main>
+<dialog id="preview">
+  <div class="row"><h2>Local website preview</h2><button type="button" class="primary" id="release-open" hidden>Review release</button><button type="button" id="close">Close</button></div>
+  <p id="location"></p>
+  <div class="controls"><div class="toggle" id="viewLang"><button type="button" data-l="en">English</button><button type="button" data-l="si">සිංහල</button></div>
+    <div class="toggle"><button type="button" data-page="path">Details</button><button type="button" data-page="archive" id="yearButton">Year archive</button></div>
+    <div class="toggle"><button type="button" data-size="desktop">Desktop</button><button type="button" data-size="phone">Phone</button></div>
+    <a href="/" id="external" target="_blank" rel="noopener noreferrer">Open tab ↗</a>
+  </div>
+  <div class="screen"><iframe title="Local student page" sandbox="allow-scripts allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox"></iframe></div>
+</dialog>
+<dialog id="release" aria-labelledby="release-title">
+  <div class="row"><h2 id="release-title">Releases</h2><button type="button" id="release-close">Close</button></div>
+  <div class="mode-box"><strong id="release-mode"></strong><p id="destination"></p><div id="account"></div></div>
+  <div id="release-error" role="alert"></div>
+  <section id="pending-release" hidden></section>
+  <p id="release-status" aria-live="polite"></p>
+  <div id="history"></div>
+</dialog>
+<dialog id="choose"><div class="row"><h2>New draft</h2><button type="button" id="cancel">Cancel</button></div><p>Choose what you want to prepare.</p><div id="choices"></div></dialog>
+</body></html>

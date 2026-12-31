@@ -1,0 +1,90 @@
+---
+import {type Resource, subjects, provinces} from "@sisunena/catalog";
+import Shell from "../../../layouts/Shell.astro";
+import Icon from "../../../components/Icon.astro";
+import Resources from "../../../components/Resources.astro";
+import {languages, type Language, href, copy} from "../../../i18n";
+import {examDate, paperCopy} from "../../../papers";
+import {resources} from "../../../library";
+import {study,languageFor,displayTitle} from "../../../study";
+import FileActions from "../../../components/FileActions.astro";
+import "../../../styles/papers.css";
+
+export function getStaticPaths(){
+  return languages.flatMap(lang=>resources.map(item=>({params:{lang,id:item.id},props:{item}})));
+}
+interface Props {item:Resource}
+const {item}=Astro.props;
+const lang=Astro.params.lang as Language;
+const t=copy[lang], p=paperCopy[lang], l=study[lang];
+const subject=subjects.get(item.subject)?.[lang];
+const titleLang=languageFor(item.title,item.medium,lang);
+const paper=item.kind==="paper"?item:null;
+const lesson=item.kind==="lesson"?item:null;
+const regional=paper?.series==="provincial" ? paper : null;
+const collection=lesson?"lessons":regional?"provinces":"papers";
+const related=resources.filter(r=>item.related?.includes(r.id));
+const files=paper?paper.assets.toSorted((a,b)=>Number(b.role==="questions")-Number(a.role==="questions")):item.assets;
+const summaryLang=languageFor(lesson?.summary??{},item.medium,lang);
+const goalsLang=languageFor(lesson?.goals??{},item.medium,lang);
+const title=[paper?.year,t[item.level],subject,t.medium[item.medium],lesson&&displayTitle(item,lang)].filter(Boolean).join(" · ");
+const lessonPath=lesson?`lessons/${lesson.level}/${lesson.subject}`:"";
+---
+<Shell lang={lang} collection={collection} section={`r/${item.id}`} title={title}>
+  <div class="wrap content paper-detail">
+    <div class="paper-heading">
+      <span class="paper-icon"><Icon name={lesson?"lessons":"papers"} size={31}/></span>
+      <div>
+        <strong>{paper?examDate(paper,lang):t.lessons} · {t[item.level]}</strong>
+        <h1 lang={titleLang}>{item.title[titleLang]}</h1>
+        {lesson && titleLang!==item.medium && <p lang={item.medium}>{item.title[item.medium]}</p>}
+        <p>{lesson?<a href={href(lang,lessonPath)}>{subject}</a>:subject} · {p.medium} · {t.medium[item.medium]}</p>
+        {regional && <p>{provinces.get(regional.province)?.[lang]} · {t.grade} {regional.grade} · {t.term} {regional.term}</p>}
+      </div>
+    </div>
+    <div class="detail-grid">
+      <section>
+        {lesson?.summary && <p class="summary" lang={summaryLang}>{lesson.summary[summaryLang]}</p>}
+        {lesson?.goals && <section class="goals">
+          <h2>{l.goals}</h2>
+          <ul lang={goalsLang}>{lesson.goals[goalsLang]?.map(goal=><li>{goal}</li>)}</ul>
+        </section>}
+        <h2>{lesson?l.materials:p.files}</h2>
+        {files.map(asset=><FileActions asset={asset} lang={lang} resourceId={item.id}/>)}
+        {paper && files.every(a=>a.role==="questions") && <p class="no-answer">{t.noAnswer}</p>}
+      </section>
+      <aside>
+        <dl>
+          {lesson && <><dt>{l.topic}</dt><dd><a href={href(lang,`${lessonPath}/${lesson.topic}`)}>{lesson.topic.replaceAll("-"," ")}</a></dd></>}
+          <dt>{p.credit}</dt><dd>{item.credit}</dd>
+          {item.syllabus && <><dt>{p.syllabus}</dt><dd>{item.syllabus}</dd></>}
+          <dt>{lesson?l.resource:p.id}</dt><dd>{item.id}</dd>
+          <dt>{t.updated}</dt><dd><time datetime={item.updated}>{item.updated}</time></dd>
+        </dl>
+        <a href={href(lang,"help")}>{t.help}</a>
+      </aside>
+    </div>
+    <a class="back-to-papers" href={href(lang,lesson?lessonPath:collection)} data-search={href(lang,"search")} data-label={l.results}>{lesson?l.back:p.back}</a>
+    {related.length>0 && <section class="block"><h2>{l.related}</h2>
+      <Resources lang={lang} items={related}/>
+    </section>}
+  </div>
+</Shell>
+<script>
+  const link=document.querySelector<HTMLAnchorElement>(".back-to-papers");
+  const params=new URLSearchParams(location.search);
+  const from=params.get("from");
+  if(link && params.has("results")){
+    link.href=link.dataset.search??link.href;
+    link.search=new URLSearchParams(params.get("results")??"").toString();
+    link.textContent=link.dataset.label??"";
+  }else if(link && from && /^[a-z0-9/-]*(?:\?[a-z0-9=&-]+)?$/.test(from)){
+    const url=new URL(from,link.href);
+    if(url.href.startsWith(link.href))link.href=url.href;
+  }
+</script>
+<style>
+  .summary,.goals{margin-bottom:24px}
+  .goals h2{margin-bottom:8px;font-size:21px}
+  .goals ul{padding-left:24px}
+</style>

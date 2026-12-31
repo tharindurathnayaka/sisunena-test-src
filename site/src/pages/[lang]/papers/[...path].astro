@@ -1,0 +1,83 @@
+---
+import {subjects, subjectsFor} from "@sisunena/catalog";
+import Shell from "../../../layouts/Shell.astro";
+import Icon from "../../../components/Icon.astro";
+import ArchiveResults from "../../../components/ArchiveResults.astro";
+import {languages, levels, type Language, href, copy, base} from "../../../i18n";
+import {archiveUrl, type Filters, media, paperCopy} from "../../../papers";
+import {routes, years, papers} from "../../../national";
+import "../../../styles/papers.css";
+
+export function getStaticPaths() {
+  return languages.flatMap(lang=>routes.map(scope=>({
+    params:{lang, path:archiveUrl("",scope).slice(0,-1)||undefined},
+    props:{scope}
+  })));
+}
+
+interface Props {scope: Filters}
+const {scope}=Astro.props;
+const lang=Astro.params.lang as Language;
+const section = Astro.params.path ? `papers/${Astro.params.path}` : "papers";
+const root=href(lang,"papers");
+const t=copy[lang], p=paperCopy[lang];
+const title=scope.year ?? (scope.subject && subjects.get(scope.subject)?.[lang]) ??
+  (scope.level ? t[scope.level] : scope.medium ? t.medium[scope.medium] : t.papers);
+const options=levels.map(level=>({level, subjects:subjectsFor(level)}));
+const groups=years.map(({year,papers:entries})=>({
+  year:String(year),
+  rows:entries.filter(r=>(!scope.level||scope.level===r.level) && (!scope.medium||scope.medium===r.medium)
+    && (!scope.subject||scope.subject===r.subject))
+    .sort((a,b)=>levels.indexOf(a.level)-levels.indexOf(b.level) || a.subject.localeCompare(b.subject) || a.medium.localeCompare(b.medium))
+}));
+const facets=groups.flatMap(g=>g.rows.map(r=>[g.year,r.level,r.subject,r.medium]));
+---
+<Shell lang={lang} section={section} title={title}>
+  <div class="wrap content archive" data-root={root} data-scope={JSON.stringify(scope)} data-facets={JSON.stringify(facets)}>
+    <div class="paper-heading">
+      <span class="paper-icon"><Icon name="papers" size={31}/></span>
+      <div><h1>{t.papers}</h1><p>{t.national}</p></div>
+    </div>
+    <div class="archive-grid">
+      <nav class="filters" aria-label={p.filters}>
+        <div class="filter-title"><strong>{p.filters}</strong><a href={root}>{t.clear}</a></div>
+        <section>
+          <h2>{p.level}</h2>
+          <div class="exam-list">
+            <a data-level="" href={root} aria-current={!scope.level?"true":undefined}><Icon name="book"/>{p.allLevels}</a>
+            {levels.map(level=><a data-level={level} href={href(lang,`papers/${level}`)} aria-current={scope.level===level?"true":undefined}>
+              <img src={`${base}art/${level}.svg`} alt="" width="32" height="32"/>
+              {level==="grade5" ? `${t.grade5} · ${t.grade5Sub}` : t[level]}
+            </a>)}
+          </div>
+        </section>
+        <section>
+          <h2>{p.subject}</h2>
+          <details class="subject-picker">
+            <summary>{scope.subject ? subjects.get(scope.subject)?.[lang] : p.allSubjects}</summary>
+            <div>
+              <a data-subject="" href={scope.level?href(lang,`papers/${scope.level}`):root}>{p.allSubjects}</a>
+              {options.map(group=><div data-group={group.level} hidden={!!scope.level && scope.level!==group.level}>
+                <strong>{t[group.level]}</strong>
+                {group.subjects.map(s=><a data-subject={s.id} href={href(lang,`papers/${group.level}/${s.id}`)}>{s[lang]}</a>)}
+              </div>)}
+            </div>
+          </details>
+        </section>
+        <section>
+          <h2>{p.medium}</h2>
+          <div class="medium-list">
+            <a data-medium="" href={root} aria-current={!scope.medium?"true":undefined}>{p.allMedia}</a>
+            {media.map(code=><a data-medium={code} href={href(lang,`papers/medium/${code}`)} aria-current={scope.medium===code?"true":undefined}>{t.medium[code]}</a>)}
+          </div>
+        </section>
+      </nav>
+      <ArchiveResults lang={lang} root={root} groups={groups} year={scope.year} hasPapers={papers.length>0}
+        allUrl={archiveUrl(root,{...scope,year:undefined})}/>
+    </div>
+  </div>
+</Shell>
+<script>
+  import {enhanceArchive} from "../../../archive";
+  enhanceArchive();
+</script>

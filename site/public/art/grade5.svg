@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+<defs>
+<linearGradient id="pack" x2="0.6" y2="1"><stop stop-color="#ffdf68"/><stop offset="1" stop-color="#ff9f17"/></linearGradient>
+<linearGradient id="pocket" x2=".2" y2="1"><stop stop-color="#38a9ff"/><stop offset="1" stop-color="#1762cb"/></linearGradient>
+</defs>
+<ellipse cx="63" cy="113" rx="47" ry="6" fill="#eabb53" opacity=".32"/>
+<g transform="rotate(-9 64 64)">
+<path d="M46 27Q53 0 74 22" stroke="#1762cb" stroke-width="7"/>
+<rect x="23" y="22" width="79" height="89" rx="26" fill="#cf7812"/>
+<rect x="12" y="61" width="22" height="39" rx="9" fill="#2b88e5"/>
+<path d="M93 40l4-19 7 18 3 37-13 4" fill="#f76665"/>
+<path d="M106 39l9-17 1 20-9 35-11-3" fill="#fea514"/>
+<path d="M113 26l2-4v6m-19-1 1-6 3 7" fill="#284681"/>
+<rect x="94" y="60" width="21" height="39" rx="8" fill="url(#pocket)"/>
+<rect x="22" y="19" width="75" height="92" rx="25" fill="url(#pack)"/>
+<path d="M28 61V46q0-21 27-21h7q28 0 28 21v14" stroke="#ec9112" stroke-width="3"/>
+<rect x="47" y="37" width="25" height="14" rx="4" fill="#fff5d8"/>
+<rect x="31" y="62" width="57" height="41" rx="12" fill="#114794"/>
+<rect x="31" y="59" width="57" height="40" rx="12" fill="url(#pocket)"/>
+<path d="M32 74h55" stroke="#124991" stroke-width="3"/>
+<rect x="70" y="73" width="6" height="12" rx="3" fill="#ffde70"/>
+</g></svg>

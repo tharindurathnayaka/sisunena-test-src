@@ -1,0 +1,74 @@
+---
+import {type Level, type Lesson, subjectsFor, subjects} from "@sisunena/catalog";
+import {languages,type Language,levels,copy,href} from "../../../i18n";
+import {study} from "../../../study";
+import {resources} from "../../../library";
+import Shell from "../../../layouts/Shell.astro";
+import Levels from "../../../components/Levels.astro";
+import Resources from "../../../components/Resources.astro";
+import Icon from "../../../components/Icon.astro";
+import "../../../styles/papers.css";
+
+export function getStaticPaths(){
+  const paths=new Set<string|undefined>([undefined]);
+  for(const level of levels){
+    paths.add(level);
+    for(const subject of subjectsFor(level))paths.add(`${level}/${subject.id}`);
+  }
+  for(const item of resources){
+    if(item.kind==="lesson")paths.add(`${item.level}/${item.subject}/${item.topic}`);
+  }
+  return languages.flatMap(lang=>[...paths].map(path=>({params:{lang,path}})));
+}
+const lang=Astro.params.lang as Language;
+const path=Astro.params.path;
+const [group,subject,topic]=path?.split("/")??[];
+const level=group as Level|undefined;
+const t=copy[lang],l=study[lang];
+const section=path?`lessons/${path}`:"lessons";
+const items=resources.filter((item):item is Lesson=>item.kind==="lesson"&&(!level||item.level===level)&&(!subject||item.subject===subject))
+  .sort((a,b)=>b.updated.localeCompare(a.updated)||a.id.localeCompare(b.id));
+const topics=[...new Set(items.map(r=>r.topic))];
+const selected=topic?items.filter(item=>item.topic===topic):items;
+const title=[level&&t[level],subject&&subjects.get(subject)?.[lang],topic?.replaceAll("-"," ")].filter(Boolean).join(" · ")||t.lessons;
+const params=new URLSearchParams({kind:"lesson"});
+if(level)params.set("level",level);
+if(subject)params.set("subject",subject);
+if(topic)params.set("topic",topic);
+---
+<Shell lang={lang} title={title} section={section} collection={path?"lessons":undefined}>
+  <div class="wrap content">
+    <div class="paper-heading">
+      <span class="paper-icon"><Icon name="lessons" size={32}/></span>
+      <div><h1>{title}</h1>
+        <p>{!level?t.lessonInfo:
+          <><a href={href(lang,"lessons")}>{l.all}</a>
+          {subject && <span> · <a href={href(lang,`lessons/${level}`)}>{t[level]}</a></span>}
+          {topic && <span> · <a href={href(lang,`lessons/${level}/${subject}`)}>{subjects.get(subject)?.[lang]}</a></span>}</>}
+        </p>
+      </div>
+    </div>
+    {!level && <Levels lang={lang} collection="lessons"/>}
+    {level && !subject && <section class="block"><h2>{t.subjects}</h2>
+      <div class="options">{subjectsFor(level).map(s=>
+        <a href={href(lang,`lessons/${level}/${s.id}`)}>{s[lang]} ({items.filter(item=>item.subject===s.id).length})</a>)}</div>
+    </section>}
+    {subject && !topic && topics.length>0 && <section class="block"><h2>{l.topics}</h2>
+      <div class="options">{topics.map(slug=>
+        <a href={href(lang,`${section}/${slug}`)}>{slug.replaceAll("-"," ")}</a>)}</div>
+    </section>}
+    <section class="block">
+      <div class="lesson-heading"><h2>{path?t.lessons:t.latest}</h2>
+        <a href={`${href(lang,"search")}?${params}`}><Icon name="search" size={16}/>{l.filters}</a>
+      </div>
+      <Resources lang={lang} items={path?selected:selected.slice(0,12)} empty={t.noLessons}/>
+    </section>
+  </div>
+</Shell>
+<style>
+  .lesson-heading,.lesson-heading a{display:flex;align-items:center;gap:10px}
+  .lesson-heading{justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}
+  .lesson-heading h2{margin:0}
+  .lesson-heading a{font-weight:700;padding:9px 16px;border:1px solid #bdd6f9;border-radius:10px;text-decoration:none}
+  .options a::first-letter{text-transform:uppercase}
+</style>
