@@ -1,0 +1,59 @@
+name: Promote or roll back production
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Release operation
+        type: choice
+        options: [promote, rollback]
+        required: true
+      revision:
+        description: Full 40 character test main commit ID for promotion. Leave blank for rollback.
+        type: string
+        required: false
+permissions: {}
+concurrency: production-code
+jobs:
+  propose:
+    if: github.repository == 'tharindurathnayaka/sisunana-website-src' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.19.0'
+      - name: Stage reviewed code without running test repository scripts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTION: ${{ inputs.action }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          testRepo=tharindurathnayaka/sisunena-test-src
+          if [[ "$ACTION" == promote ]]; then
+            [[ "$REVISION" =~ ^[a-f0-9]{40}$ ]]
+            git fetch --no-tags "https://github.com/$testRepo.git" refs/heads/main:refs/remotes/test/main
+            for work in validate pages; do
+              result=$(gh api "repos/$testRepo/actions/workflows/$work.yml/runs?event=push&branch=main&head_sha=$REVISION" --jq '.workflow_runs[0].conclusion')
+              [[ "$result" == success ]]
+            done
+            curl -fsS https://tharindurathnayaka.github.io/sisunena-test-host/release.json | jq -e --arg id "$REVISION" '.commit==$id'
+          else
+            [[ "$ACTION" == rollback ]]
+          fi
+          node ops/promote.mjs "$ACTION" "$REVISION"
+          branch="release/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Sisunena $ACTION $REVISION"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "Review https://github.com/$GITHUB_REPOSITORY/compare/main...$branch?expand=1" >> "$GITHUB_STEP_SUMMARY"
+          gh pr create --base main --head "$branch" --title "Sisunena $ACTION $REVISION" --body "Owner requested $ACTION. Check the code diff and approve the validation run before merging. The existing catalog stays in production." || {
+            echo "::warning::Open the comparison link in the summary to create the pull request manually."
+          }

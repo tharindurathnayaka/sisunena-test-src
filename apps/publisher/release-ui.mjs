@@ -1,5 +1,6 @@
 const el = (id) => document.getElementById(id);
 const stages = {
+  imported: "Imported from source",
   queued: "Checking source",
   checks: "Checking pull request",
   deploy: "Preparing deployment",
@@ -19,7 +20,7 @@ function link(label, url) {
   return a;
 }
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-export function releaseControls(api) {
+export function releaseControls(api, onImport) {
   const dialog = el("release"),
     pending = el("pending-release"),
     error = el("release-error"),
@@ -74,7 +75,9 @@ export function releaseControls(api) {
     state = data;
     el("release-mode").textContent = local()
       ? "Local rehearsal · Nothing leaves this PC"
-      : "GitHub test deployment";
+      : state.mode === "production"
+        ? "PRODUCTION - Live content"
+        : "GitHub test deployment";
     el("destination").textContent = local()
       ? "Practice publishing here. Your website and both GitHub repositories stay unchanged."
       : `${state.source} → ${state.hosting}`;
@@ -83,6 +86,42 @@ export function releaseControls(api) {
     if (!local()) {
       if (state.login) access.append(text("span", state.login), button("Sign out", logout));
       else access.append(button("Sign in with GitHub", account));
+    }
+    if (!local() && state.login && !proposal) {
+      access.append(
+        button("Open from GitHub", async () => {
+          const paths = await call("catalog");
+          if (!paths.length) {
+            status.textContent = "No published resources found.";
+            return;
+          }
+          const select = document.createElement("select");
+          select.setAttribute("aria-label", "Published paper or lesson");
+          for (const path of paths) select.add(new Option(path.slice(18, -5), path));
+          const box = document.createElement("div");
+          box.append(
+            select,
+            button(
+              "Import editable copy",
+              async () => {
+                if (
+                  !window.confirm(
+                    "Open a fresh copy from GitHub? Older drafts remain saved. Only the new copy can replace this record.",
+                  )
+                )
+                  return;
+                const { key } = await call("import", {
+                  metadata: select.value,
+                });
+                await onImport(key);
+                dialog.close();
+              },
+              true,
+            ),
+          );
+          access.replaceChildren(box);
+        }),
+      );
     }
     pending.replaceChildren();
     pending.hidden = !proposal;
@@ -102,7 +141,11 @@ export function releaseControls(api) {
       if (release.blocked) pending.append(text("p", release.blocked));
       else {
         const b = button(
-          local() ? "Run local rehearsal" : "Publish to test site",
+          local()
+            ? "Run local rehearsal"
+            : state.mode === "production"
+              ? "Publish to PRODUCTION"
+              : "Publish to test site",
           () => run({ action: release.action, key: proposal.key }),
           true,
         );
@@ -136,6 +179,7 @@ export function releaseControls(api) {
       );
       badge.className = "tag";
       heading.append(badge);
+      if (job.publisher) heading.append(text("small", " by " + job.publisher));
       item.append(heading, text("small", new Date(job.created).toLocaleString()));
       const technical = document.createElement("details");
       technical.append(text("summary", "Technical details"), text("code", `Operation ${job.id}`));
@@ -147,18 +191,24 @@ export function releaseControls(api) {
         ["Validation", job.check],
         ["Build", job.run],
         ["Deployment", job.hostRun],
-        [local() ? "View local page" : "View test page", job.current && job.url],
+        [local() ? "View local page" : "View published page", job.current && job.url],
       ]) {
         if (url) links.append(link(label, url));
       }
       item.append(links);
       if (job.error) item.append(text("p", job.error));
-      if (!job.superseded && job.stage !== "verified" && (!job.merge || job.current))
+      if (
+        !job.superseded &&
+        job.stage !== "imported" &&
+        job.stage !== "verified" &&
+        (!job.merge || job.current)
+      )
         item.append(button("Resume", () => run({ id: job.id })));
-      if (job.current && (job.stage === "verified" || job.error)) {
+      if (job.current && (job.stage === "verified" || job.stage === "imported" || job.error)) {
         if (!job.removed)
           item.append(button("Withdraw", () => run({ action: "withdraw", key: job.id })));
-        item.append(button("Roll back", () => run({ action: "rollback", key: job.id })));
+        if (job.action !== "import")
+          item.append(button("Roll back", () => run({ action: "rollback", key: job.id })));
       }
       item.append(technical);
       history.append(item);
@@ -167,7 +217,8 @@ export function releaseControls(api) {
   async function run(input) {
     if (working) return;
     if (input.action && (["rollback", "withdraw"].includes(input.action) || !local())) {
-      const resource = state.jobs.find((job) => job.id === input.key)?.resource ?? proposal?.record.id;
+      const resource =
+        state.jobs.find((job) => job.id === input.key)?.resource ?? proposal?.record.id;
       if (
         !window.confirm(
           `${input.action.toUpperCase()} ${resource} on ${local() ? "this computer only" : state.site}? This creates a new checked change.`,
@@ -182,7 +233,7 @@ export function releaseControls(api) {
     try {
       const first = input.id ? { id: input.id } : await call("submit", input);
       proposal = null;
-      for (let count = 0; count < 100; count++) {
+      for (let count = 0; count < 300; count++) {
         const result = await call("step", { id: first.id });
         const job = result.jobs.find((row) => row.id === first.id);
         render(result);
@@ -191,7 +242,7 @@ export function releaseControls(api) {
             ? "Paused. Check the message below."
             : local()
               ? "Local verification complete. Nothing was uploaded."
-              : "Verified on the test site.";
+              : "Verified online.";
           return;
         }
         status.textContent = `${stages[job.stage]}…`;
