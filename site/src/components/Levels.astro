@@ -9,9 +9,11 @@ const t = copy[lang];
   <h2>{t.browse}</h2>
   <div class="tiles">
     {levels.map(level=><a class:list={["tile",level]} href={href(lang,`${collection ?? "levels"}/${level}`)}>
-      <img src={`${base}art/${level}.svg`} alt="" width="100" height="100"/>
-      <span><strong>{t[level]}</strong>{t[`${level}Sub`]}</span>
-      <Icon name="arrow" size={22}/>
+      <span class="level-label"><strong>{t[level]}</strong>{t[`${level}Sub`]}</span>
+      <span class="level-action"><span>{t.explore}</span><Icon name="arrow" size={19}/></span>
+      <span class="level-art" aria-hidden="true">
+        <img src={`${base}art/${level}.svg`} alt="" width="110" height="110"/>
+      </span>
     </a>)}
   </div>
 </section>
