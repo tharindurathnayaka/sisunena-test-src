@@ -58,6 +58,39 @@ export function enhanceArchive() {
   showResults(archive, root, active.year, (year) => archiveUrl(root, { ...active, year }), matches);
 }
 
+// Reuse the archive links so removing a filter follows the same grade and subject rules.
+function enhanceFilters(archive: HTMLElement) {
+  const toggle = archive.querySelector<HTMLButtonElement>(".toggle-filters");
+  if (toggle) {
+    toggle.hidden = false;
+    toggle.addEventListener("click", () => {
+      const expanded = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", String(!expanded));
+    });
+  }
+  const bar = archive.querySelector<HTMLElement>(".active-filters");
+  if (!bar) return;
+  const controls = archive.querySelectorAll<HTMLAnchorElement>(".filters a[aria-current]");
+  for (const link of controls) {
+    const field = link.dataset.field;
+    const name = field ?? ["level", "medium", "subject"].find((key) => link.dataset[key]);
+    if (!name || (field && !link.dataset.value)) continue;
+    const clear = field
+      ? `[data-field="${name === "level" ? "grade" : name}"][data-value=""]`
+      : `[data-${name}=""]`;
+    const reset = archive.querySelector<HTMLAnchorElement>(`.filters a${clear}`);
+    if (!reset) continue;
+    const text = link.dataset.label ?? link.ariaLabel ?? link.textContent?.trim();
+    const chip = document.createElement("a");
+    chip.href = reset.pathname + reset.search;
+    chip.dataset.removeFilter = name;
+    chip.setAttribute("aria-label", `${bar.dataset.remove} · ${text}`);
+    chip.textContent = `${text} ×`;
+    bar.append(chip);
+  }
+  bar.hidden = !bar.childElementCount;
+}
+
 // Counts exclude the selected year so other matching years remain reachable.
 export function showResults(
   archive: HTMLElement,
@@ -73,6 +106,7 @@ export function showResults(
     term?: string,
   ) => boolean,
 ) {
+  enhanceFilters(archive);
   const from = url(selectedYear ?? "").slice(root.length);
   const counts = new Map<string, number>();
   const facets: string[][] = JSON.parse(archive.dataset.facets ?? "[]");

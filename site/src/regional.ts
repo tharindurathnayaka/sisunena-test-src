@@ -101,7 +101,6 @@ export function enhanceRegions(archive: HTMLElement) {
       for (const id of ["", province]) counts.set(id, (counts.get(id) ?? 0) + 1);
     }
   }
-  const selection: string[] = [];
   for (const link of controls) {
     const field = link.dataset.field as Field;
     const value = link.dataset.value ?? "";
@@ -111,8 +110,6 @@ export function enhanceRegions(archive: HTMLElement) {
     reconcile(next);
     link.href = regionUrl(root, next);
     const current = (active[field] ?? "") === value && !(field === "grade" && active.level);
-    if (current && value)
-      selection.push(link.dataset.label ?? link.ariaLabel ?? link.textContent?.trim() ?? "");
     if (current) link.setAttribute("aria-current", "true");
     else link.removeAttribute("aria-current");
     if (field === "subject") link.hidden = !eligible(link, active);
@@ -120,15 +117,6 @@ export function enhanceRegions(archive: HTMLElement) {
     if (field === "province" && count) count.textContent = String(counts.get(value) ?? 0);
     const summary = link.closest("details")?.querySelector("summary");
     if (summary && current) summary.textContent = link.dataset.label ?? "";
-  }
-  const toggle = archive.querySelector<HTMLButtonElement>(".toggle-filters");
-  if (toggle) {
-    toggle.hidden = false;
-    const summary = toggle.querySelector("small");
-    if (summary) summary.textContent = selection.join(" · ");
-    toggle.addEventListener("click", () =>
-      toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true")),
-    );
   }
   showResults(archive, root, active.year, (year) => regionUrl(root, { ...active, year }), matches);
 }

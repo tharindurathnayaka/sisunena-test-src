@@ -1,0 +1,27 @@
+---
+interface Props {id:string}
+const {id}=Astro.props;
+// New catalogue subjects automatically fall back to a book.
+const symbols = [
+  {ids:["mathematics","combined-mathematics"], path:"M4 7h6M7 4v6m7-3h6M5 15l5 5m0-5-5 5m9-4h6m-6 3h6"},
+  {ids:["science","chemistry","physics","science-for-technology"], color:"teal", path:"M9 3h6M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 13h8"},
+  {ids:["biology","biosystems-technology"], color:"teal", path:"M4 20l12-12M6 18C0 4 15 6 20 3c0 11-2 19-14 15Z"},
+  {ids:["sinhala","english","tamil","general-english"], color:"violet", path:"M5 4h14q2 0 2 2v9q0 2-2 2h-9l-6 4V6q0-2 1-2Zm3 5h9m-9 4h6"},
+  {ids:["geography"], color:"teal", path:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20"},
+  {ids:["ict","engineering-technology"], path:"M3 4h18v13H3ZM12 17v4m-5 0h10M7 9l2 2-2 2m5 0h4"},
+  {ids:["business-studies","business-accounting","accounting","economics"], color:"teal", path:"M4 3v17h17M9 16v-4m5 4V8m5 8V5"},
+  {ids:["history","civic-education"], color:"amber", path:"M2 9l10-6 10 6ZM6 12v6m6-6v6m6-6v6M3 21h18"},
+  {ids:["health"], color:"violet", path:"M12 21C-6 10 6-2 12 7c6-9 18 3 0 14ZM9 12h6m-3-3v6"},
+  {ids:["art"], color:"amber", path:"M4 16 17 3l4 4L8 20l-5 1Zm10-10 4 4M4 16l4 4"},
+];
+const symbol=symbols.find(entry=>entry.ids.includes(id));
+---
+<svg class={symbol?.color} width="36" height="36" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+  <path d={symbol?.path ?? "M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"}/>
+</svg>
+<style>
+  svg { background:#e9f3ff; color:var(--blue); border-radius:10px; padding:8px; }
+  .teal { background:#dcf6f0; color:#076f61; }
+  .violet { background:#efeaff; color:#633caf; }
+  .amber { background:#fff1d4; color:#915108; }
+</style>

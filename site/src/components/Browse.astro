@@ -21,10 +21,10 @@ const manifest=chunks.map(({file,count})=>({url:`${base}data/${file}`,count}));
   </div>
   <div class="find-grid" hidden>
     <button type="button" class="filter-switch" aria-expanded="false" aria-controls="filters">
-      <Icon name="menu" size={17}/>{l.filters} <span></span><Icon name="down" size={16}/>
+      <Icon name="filters" size={17}/>{l.filters} <span></span><Icon name="down" size={16}/>
     </button>
     <aside id="filters">
-      <div class="filter-head"><h2>{l.filters}</h2>
+      <div class="filter-head"><h2><Icon name="filters" size={19}/>{l.filters}</h2>
         <a class="reset" href={href(lang,"search")}>{l.reset}</a>
       </div>
       <div class="fields"></div>

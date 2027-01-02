@@ -1,5 +1,6 @@
 ---
 import {provinces, subjectsFor} from "@sisunena/catalog";
+import SubjectSearch from "../../../components/SubjectSearch.astro";
 import Shell from "../../../layouts/Shell.astro";
 import Icon from "../../../components/Icon.astro";
 import ArchiveResults from "../../../components/ArchiveResults.astro";
@@ -67,17 +68,18 @@ const count=(province:string)=>facets.filter(row=>(!province||row[5]===province)
     <p class="removed-filter" role="status" hidden>{labels.removed}</p>
     <div class="archive-grid">
       <button class="toggle-filters" aria-controls="regional-filters" type="button" aria-expanded="false" hidden>
-        <span><strong>{p.filters}</strong><small></small></span><Icon name="down"/>
+        <Icon name="filters"/><strong>{p.filters}</strong><Icon name="down"/>
       </button>
       <nav id="regional-filters" class="filters" aria-label={p.filters}>
-        <div class="filter-title"><strong>{p.filters}</strong><a href={root}>{t.clear}</a></div>
+        <div class="filter-title"><strong><Icon name="filters" size={18}/>{p.filters}</strong><a href={root}>{t.clear}</a></div>
         {pickers.map(({field,title,all,items})=>
           <>
             <section>
               <h2>{title}</h2>
               <details class="subject-picker">
                 <summary>{items.find(s=>s.id===scope[field])?.[lang]??all}</summary>
-                <div>
+                {field==="subject" && <SubjectSearch lang={lang}/>}
+                <div class="subject-list">
                   <a data-field={field} data-value="" data-label={all} href={root}>{all}{field==="province"&&<span>{count("")}</span>}</a>
                   {items.map(s=><a data-field={field} data-value={s.id} data-label={s[lang]}
                     data-grades={field==="subject"?allGrades.filter(g=>subjectsFor(Number(g)).some(item=>item.id===s.id)).join(" "):undefined}

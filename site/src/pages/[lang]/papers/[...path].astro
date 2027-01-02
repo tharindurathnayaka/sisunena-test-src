@@ -1,5 +1,6 @@
 ---
 import {subjects, subjectsFor} from "@sisunena/catalog";
+import SubjectSearch from "../../../components/SubjectSearch.astro";
 import Shell from "../../../layouts/Shell.astro";
 import Icon from "../../../components/Icon.astro";
 import ArchiveResults from "../../../components/ArchiveResults.astro";
@@ -39,8 +40,11 @@ const facets=groups.flatMap(g=>g.rows.map(r=>[g.year,r.level,r.subject,r.medium]
       <div><h1>{t.papers}</h1><p>{t.national}</p></div>
     </div>
     <div class="archive-grid">
-      <nav class="filters" aria-label={p.filters}>
-        <div class="filter-title"><strong>{p.filters}</strong><a href={root}>{t.clear}</a></div>
+      <button class="toggle-filters" aria-controls="national-filters" type="button" aria-expanded="false" hidden>
+        <Icon name="filters"/><strong>{p.filters}</strong><Icon name="down"/>
+      </button>
+      <nav id="national-filters" class="filters" aria-label={p.filters}>
+        <div class="filter-title"><strong><Icon name="filters" size={18}/>{p.filters}</strong><a href={root}>{t.clear}</a></div>
         <section>
           <h2>{p.level}</h2>
           <div class="exam-list">
@@ -55,7 +59,8 @@ const facets=groups.flatMap(g=>g.rows.map(r=>[g.year,r.level,r.subject,r.medium]
           <h2>{p.subject}</h2>
           <details class="subject-picker">
             <summary>{scope.subject ? subjects.get(scope.subject)?.[lang] : p.allSubjects}</summary>
-            <div>
+            <SubjectSearch lang={lang}/>
+            <div class="subject-list">
               <a data-subject="" href={scope.level?href(lang,`papers/${scope.level}`):root}>{p.allSubjects}</a>
               {options.map(group=><div data-group={group.level} hidden={!!scope.level && scope.level!==group.level}>
                 <strong>{t[group.level]}</strong>

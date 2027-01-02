@@ -3,6 +3,8 @@ import {type Level, type Lesson, subjectsFor, subjects} from "@sisunena/catalog"
 import {languages,type Language,levels,copy,href} from "../../../i18n";
 import {study} from "../../../study";
 import {resources} from "../../../library";
+import SubjectSearch from "../../../components/SubjectSearch.astro";
+import SubjectIcon from "../../../components/SubjectIcon.astro";
 import Shell from "../../../layouts/Shell.astro";
 import Levels from "../../../components/Levels.astro";
 import Resources from "../../../components/Resources.astro";
@@ -37,7 +39,7 @@ if(subject)params.set("subject",subject);
 if(topic)params.set("topic",topic);
 ---
 <Shell lang={lang} title={title} section={section} collection={path?"lessons":undefined}>
-  <div class="wrap content">
+  <div class="wrap content lesson-library">
     <div class="paper-heading">
       <span class="paper-icon"><Icon name="lessons" size={32}/></span>
       <div><h1>{title}</h1>
@@ -49,9 +51,12 @@ if(topic)params.set("topic",topic);
       </div>
     </div>
     {!level && <Levels lang={lang} collection="lessons"/>}
-    {level && !subject && <section class="block"><h2>{t.subjects}</h2>
-      <div class="options">{subjectsFor(level).map(s=>
-        <a href={href(lang,`lessons/${level}/${s.id}`)}>{s[lang]} ({items.filter(item=>item.subject===s.id).length})</a>)}</div>
+    {level && !subject && <section class="block subject-section"><h2>{t.subjects}</h2>
+      <SubjectSearch lang={lang}/>
+      <div class="options subject-grid">{subjectsFor(level).map(s=>
+        <a data-subject={s.id} href={href(lang,`lessons/${level}/${s.id}`)}>
+          <SubjectIcon id={s.id}/><span>{s[lang]} ({items.filter(item=>item.subject===s.id).length})</span><Icon name="right" size={17}/>
+        </a>)}</div>
     </section>}
     {subject && !topic && topics.length>0 && <section class="block"><h2>{l.topics}</h2>
       <div class="options">{topics.map(slug=>

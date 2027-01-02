@@ -273,14 +273,11 @@ export function startSearch(root: HTMLElement) {
     for (const item of results.slice(start, start + 20)) {
       const card = node("article");
       card.dataset.resource = item.id;
+      const collection = item.kind === "lesson" ? "lessons" : item.series === "provincial" ? "provinces" : "papers";
+      card.dataset.type = collection;
       const meta = node("div");
       meta.className = "hit-meta";
-      meta.append(
-        node(
-          "strong",
-          item.kind === "lesson" ? t.lessons : item.series === "provincial" ? t.provinces : t.papers,
-        ),
-      );
+      meta.append(node("strong", t[collection]));
       if (item.year)
         meta.append(
           node(
