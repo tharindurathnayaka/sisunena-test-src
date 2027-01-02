@@ -1,15 +1,17 @@
 ---
-import { Image } from "astro:assets";
-import logo from "../../../referaces/logo.jpeg";
+import Footer from "../components/Footer.astro";
 import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/noto-sans-sinhala";
 import "@fontsource-variable/noto-sans-tamil";
 import "../styles/site.css";
+import "../styles/frame.css";
 import Icon from "../components/Icon.astro";
-import { type Language, collections, directories, copy, href, info, languages } from "../i18n";
+import { type Language, collections, directories, copy, href, base, languages } from "../i18n";
 interface Props { lang: Language; section?: string; title?: string; collection?: typeof collections[number] | typeof directories[number]; description?: string; demo?: boolean }
 const {lang, section="", title} = Astro.props;
 const t = copy[lang];
+const pageTitle = `${title ?? t.home} · Sisunena`;
+const shareImage = new URL(`${base}brand/512.png`, Astro.site ?? Astro.url).href;
 const parent = Astro.props.collection ?? (section.startsWith("papers/") ? "papers" : undefined);
 ---
 <!doctype html>
@@ -17,30 +19,43 @@ const parent = Astro.props.collection ?? (section.startsWith("papers/") ? "paper
   <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="theme-color" content="#102746"/>
+    {[16,32,96].map(size => <link rel="icon" type="image/png" sizes={`${size}x${size}`} href={`${base}brand/${size}.png`}/>)}
+    <link rel="apple-touch-icon" sizes="180x180" href={`${base}brand/180.png`}/>
+    <link rel="manifest" href={`${base}brand/site.webmanifest`}/>
+    <meta property="og:type" content="website"/>
+    <meta property="og:site_name" content="Sisunena"/>
+    <meta property="og:title" content={pageTitle}/>
+    <meta property="og:description" content={Astro.props.description ?? t.intro}/>
+    <meta property="og:image" content={shareImage}/>
+    <meta property="og:image:alt" content="Sisunena"/>
+    <meta property="og:image:width" content="512"/>
+    <meta property="og:image:height" content="512"/>
+    <meta name="twitter:card" content="summary"/>
     <meta name="description" content={Astro.props.description ?? t.intro}/>
     {(section==="search" || Astro.props.demo) && <meta name="robots" content="noindex"/>}
     <noscript><style>
       @media(max-width:1160px){
-        header { position:static }
+        .masthead { position:static; padding-top:8px }
         .bar { flex-wrap:wrap }
-        .bar .menu { display:none }
+        .masthead .bar .menu { display:none }
         .bar #navigation { position:static;display:flex;order:4;flex-wrap:wrap;width:100%;gap:4px 14px;padding:0;box-shadow:none }
       }
     </style></noscript>
-    <title>{title ?? t.home} · Sisunena</title>
+    <title>{pageTitle}</title>
   </head>
-  <body data-catalog="resources">
+  <body id="top" tabindex="-1" data-catalog="resources">
     <a class="skip" href="#main">{t.skip}</a>
-    <header>
+    <header class="masthead">
       <div class="wrap bar">
         <a class="brand" lang="en" href={href(lang)}>
-          <span><Image src={logo} alt="" width={160} loading="eager" /></span>Sisunena
+          <img src={`${base}brand/96.png`} alt="" width="48" height="48"/>Sisunena
         </a>
         <a class="find" href={href(lang,"search")} aria-label={t.search} aria-current={section==="search"?"page":undefined}><Icon name="search" size={22}/></a>
-        <button type="button" class="menu" aria-expanded="false" aria-controls="navigation"><Icon name="menu"/>{t.menu}</button>
+        <button type="button" class="menu" aria-expanded="false" aria-label={t.menu} aria-controls="navigation"><Icon name="menu"/><Icon name="close"/><span>{t.menu}</span></button>
         <nav id="navigation" aria-label={t.nav}>
           {(["", ...collections, ...directories] as const).map(path=>
-            <a href={href(lang,path)} aria-current={section===path?"page":parent===path?"location":undefined}>{t[path || "home"]}</a>
+            <a href={href(lang,path)} aria-current={section===path?"page":parent===path?"location":undefined}><Icon name={path || "home"} size={19}/>{t[path || "home"]}</a>
           )}
         </nav>
         <nav class="languages" aria-label={t.language}>
@@ -56,13 +71,15 @@ const parent = Astro.props.collection ?? (section.startsWith("papers/") ? "paper
       </nav>}
       <slot/>
     </main>
-    <footer>
-      <div class="wrap foot">
-        <span>© {t.copyright}</span>
-        <nav aria-label={t.footer}>{info.map(path=><a href={href(lang,path)}>{t[path]}</a>)}</nav>
-      </div>
-    </footer>
+    <Footer lang={lang}/>
     <script>
+      const masthead = document.querySelector(".masthead");
+      function syncHeader() {
+        if (scrollY > 60) masthead?.classList.add("compact");
+        else if (scrollY < 24) masthead?.classList.remove("compact");
+      }
+      syncHeader();
+      window.addEventListener("scroll", syncHeader, { passive: true });
       for (const link of document.querySelectorAll<HTMLAnchorElement>(".languages a")) {
         link.search = location.search;
         link.hash = location.hash;
@@ -70,6 +87,7 @@ const parent = Astro.props.collection ?? (section.startsWith("papers/") ? "paper
       const toggle = document.querySelector<HTMLButtonElement>(".menu");
       if(toggle){
         const setOpen = (value: boolean) => toggle.setAttribute("aria-expanded", String(value));
+        window.matchMedia("(min-width:1161px)").addEventListener("change",()=>setOpen(false));
         toggle.addEventListener("click",()=>setOpen(toggle.getAttribute("aria-expanded")!=="true"));
         document.addEventListener("keydown", event=>{
           if(event.key==="Escape" && toggle.getAttribute("aria-expanded")==="true"){
