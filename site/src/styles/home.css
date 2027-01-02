@@ -1,0 +1,159 @@
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#76afe959 1px, transparent 1.2px) 0 0 / 18px 18px;
+  mask-image: linear-gradient(105deg, transparent 42%, #000 88%);
+  pointer-events: none;
+}
+.intro, .artwork {
+  position: relative;
+}
+.motion {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: #ffffffc9;
+  color: #305f99;
+  border: 1px solid #b7d4f3;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+}
+.motion:not([hidden]) {
+  display: grid;
+  place-items: center;
+}
+.motion:hover {
+  color: var(--blue);
+  background: white;
+}
+[data-motion="paused"] .motion svg:first-child,
+[data-motion="playing"] .motion svg:last-child {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .artwork .motion:not([hidden]) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion] .study :where(.cap, .pencil, .plane, .book-stack, use[href="#star"]) {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: float 8s ease-in-out infinite;
+  }
+  [data-motion] .study .cap {
+    animation: lift 6s ease-in-out infinite;
+  }
+  [data-motion] .study .plane {
+    animation: glide 12s ease-in-out infinite;
+  }
+  [data-motion] .study .pencil {
+    animation: tilt 10s ease-in-out infinite;
+  }
+  [data-motion] .study use[href="#star"] {
+    animation: twinkle 5s ease-in-out infinite alternate;
+  }
+  [data-motion] .study use[href="#star"]:nth-of-type(even) {
+    animation-delay: -4s;
+  }
+  .artwork[data-motion="paused"] .study :is(g, use) {
+    animation-play-state: paused;
+  }
+}
+@keyframes float {
+  50% { translate: 0 -4px; }
+}
+@keyframes lift {
+  50% { translate: 0 -8px; rotate: 2deg; }
+}
+@keyframes glide {
+  50% { translate: 19px -9px; rotate: 5deg; }
+}
+@keyframes tilt {
+  50% { rotate: 5deg; }
+}
+@keyframes twinkle {
+  to { opacity: .42; scale: .77; }
+}
+.home-search {
+  position: relative;
+  max-width: 640px;
+  z-index: 2;
+}
+.home-search .search-box {
+  box-shadow: 0 7px 20px #104e9320, 0 2px 4px #104e930a;
+}
+.home-search .search-box:focus-within {
+  box-shadow: 0 0 0 6px #1575e515, 0 9px 22px #104e931a;
+}
+.home-search [role="combobox"]::-webkit-search-cancel-button {
+  display: none;
+}
+.home-search .erase {
+  background: transparent;
+  color: var(--muted);
+  min-height: 36px;
+  width: 36px;
+  border-radius: 50%;
+  padding: 0;
+}
+.home-search .erase:not([hidden]) {
+  display: grid;
+  place-items: center;
+}
+.home-search .erase:hover {
+  background: #ebf5ff;
+  color: var(--blue);
+}
+.suggestions {
+  position: absolute;
+  top: calc(100% + 9px);
+  inset-inline: 0;
+  border-radius: 16px;
+  border: 1px solid #c2d8f2;
+  background: white;
+  padding: 7px;
+  box-shadow: 0 14px 35px #123e7226;
+}
+.suggestions-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  font-size: 13px;
+  min-height: 34px;
+  color: var(--muted);
+}
+.forget {
+  background: transparent;
+  color: var(--blue);
+  padding: 8px 0 8px 4px;
+  font-weight: 700;
+}
+.forget:hover {
+  text-decoration: underline;
+}
+#choices {
+  max-height: min(38dvh, 240px);
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+}
+#choices [role="option"] {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+#choices [role="option"]:hover, #choices [aria-selected="true"] {
+  background: #eaf4ff;
+  color: #054eac;
+}
+@container (max-width: 740px) {
+  .hero::before {
+    mask-image: radial-gradient(ellipse at top right, black, transparent 55%);
+  }
+}
