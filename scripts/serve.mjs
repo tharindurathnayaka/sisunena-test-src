@@ -6,6 +6,8 @@ import { extname, join } from "node:path";
 const mime = {
   ".html": "text/html; charset=utf-8",
   ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".webmanifest": "application/manifest+json",
   ".webp": "image/webp",
   ".js": "text/javascript",
   ".json": "application/json",

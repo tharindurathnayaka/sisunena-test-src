@@ -111,16 +111,12 @@
     color: var(--muted);
     margin-top: 9px;
   }
-  .quick a,
-  .foot a {
-    padding-block: 9px;
-  }
   .quick a {
+    padding-block: 9px;
     font-weight: 650;
     text-decoration: none;
   }
-  .quick a:hover,
-  .foot a:hover {
+  .quick a:hover {
     text-decoration: underline;
   }
 }
@@ -216,27 +212,8 @@
     margin-top: 5px;
   }
 }
-@layer footer {
-  footer {
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-    background: #f7faff;
-  }
-  .foot,
-  .foot nav,
-  .trail,
-  .options,
-  .selection {
-    flex-wrap: wrap;
-    gap: 10px 24px;
-  }
-  .foot {
-    justify-content: space-between;
-    padding-block: 24px;
-    font-size: 14px;
-  }
-}
 @layer inner {
+  .trail, .options, .selection { flex-wrap: wrap; }
   .trail {
     gap: 8px;
     padding-block: 26px;
@@ -304,12 +281,6 @@
   }
 }
 @container (max-width: 1080px) {
-  .bar {
-    gap: 12px;
-  }
-  #navigation {
-    gap: 18px;
-  }
   .tiles,
   .results {
     gap: 14px;
@@ -325,55 +296,6 @@
   .intro {
     gap: 2%;
     grid-template-columns: 1.28fr 1fr;
-  }
-}
-@container (min-width: 1161px) {
-  #navigation {
-    gap: 0 clamp(14px,1.55cqw,24px);
-    flex-wrap: wrap;
-    justify-content: center;
-    align-content: stretch;
-  }
-  .bar .find, .bar .brand, .bar .languages { flex-shrink: 0 }
-  .bar { gap: 14px }
-  .bar :where(#navigation) a { white-space:nowrap; font-size:14px; min-height:44px }
-}
-@container (max-width: 1160px) {
-  .bar {
-    min-height: 70px;
-  }
-  .menu {
-    display: flex;
-    gap: 6px;
-    min-height: 44px;
-    font-weight: 700;
-    background: white;
-    order: 2;
-  }
-  .find {
-    order: 1;
-  }
-  #navigation {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: white;
-    border-block: 1px solid var(--line);
-    box-shadow: 0 12px 22px #152f4a18;
-    padding: 10px 5%;
-    max-height: 65vh;
-    overflow: auto;
-  }
-  .menu[aria-expanded="true"] + #navigation {
-    display: block;
-  }
-  #navigation a {
-    padding-block: 12px;
-  }
-  #navigation a[aria-current]:after {
-    display: none;
   }
 }
 @container (max-width: 960px) {
@@ -459,60 +381,8 @@
   .content {
     padding-bottom: 40px;
   }
-  .foot nav {
-    gap: 4px 16px;
-  }
-  .foot a {
-    font-size: 14px;
-  }
-  .bar {
-    gap: 6px;
-  }
-  .brand {
-    font-size: 22px;
-    gap: 3px;
-  }
-  .brand span {
-    width: 45px;
-    height: 33px;
-  }
-  .brand img {
-    width: 54px;
-    margin-left: -5px;
-  }
-  .languages a {
-    padding: 0 8px;
-    font-size: 13px;
-  }
 }
 @container (max-width: 520px) {
-  .bar {
-    min-height: 64px;
-    gap: 2px;
-  }
-  .brand {
-    margin-right: auto;
-  }
-  .find {
-    width: 38px;
-  }
-  .menu {
-    font-size: 14px;
-    padding: 0 4px;
-    gap: 4px;
-  }
-  .languages {
-    margin-left: 5px;
-    padding: 0;
-    background: white;
-  }
-  .languages a {
-    border: 1px solid var(--line);
-    min-height: 40px;
-  }
-  .languages a[aria-current] {
-    display: none;
-  }
   .quick {
     font-size: 13px;
     column-gap: 14px;
@@ -541,22 +411,6 @@
   }
 }
 @container (max-width: 380px) {
-  .brand {
-    font-size: 19px;
-  }
-  .brand span {
-    width: 35px;
-    height: 27px;
-  }
-  .brand img {
-    width: 44px;
-  }
-  .menu {
-    font-size: 13px;
-  }
-  .find {
-    width: 30px;
-  }
   .tile {
     gap: 10px;
     padding-right: 12px;
@@ -569,13 +423,5 @@
   }
   .search-box svg {
     display: none;
-  }
-}
-@container (max-width: 330px) {
-  .menu svg {
-    display: none;
-  }
-  .languages a {
-    padding: 0 5px;
   }
 }

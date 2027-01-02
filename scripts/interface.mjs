@@ -31,7 +31,11 @@ async function check(browser, dir, base) {
         .map((el) => el.outerHTML.slice(0, 80)),
       ...[...document.images].filter((img) => !img.naturalWidth).map((img) => img.src),
     ]);
-    assert.deepEqual(failures, [], `${page.url()} at ${page.viewportSize()?.width}px · ${JSON.stringify(failures)}`);
+    assert.deepEqual(
+      failures,
+      [],
+      `${page.url()} at ${page.viewportSize()?.width}px · ${JSON.stringify(failures)}`,
+    );
   };
   const visit = async (path) => {
     await page.goto(root + path);
@@ -42,11 +46,11 @@ async function check(browser, dir, base) {
   };
   try {
     for (const lang of ["en", "si"]) {
-      await page.setViewportSize({width:1161,height:780});
+      await page.setViewportSize({ width: 1161, height: 780 });
       await visit(`${lang}/`);
-      for (const section of ["classes","courses"]) {
+      for (const section of ["classes", "courses"]) {
         const path = `${base}${lang}/${section}/`;
-        assert.equal(await page.locator(`.learning-links a[href="${path}"]`).count(),1);
+        assert.equal(await page.locator(`.learning-links a[href="${path}"]`).count(), 1);
         await page.locator(`#navigation a[href="${path}"]`).click();
         await page.waitForURL(`${root}${lang}/${section}/`);
         await layout();
@@ -59,13 +63,38 @@ async function check(browser, dir, base) {
           await wider.evaluate((node) => node.remove());
         }
         assert.ok(await page.locator(".vacant").isVisible());
-        assert.equal(await page.locator("[data-listing],.poster img,.contact").count(),0);
+        assert.equal(await page.locator("[data-listing],.poster img,.contact").count(), 0);
         await page.locator(".brand").click();
       }
     }
-    await page.setViewportSize({width:1440,height:900});
+    await page.setViewportSize({ width: 1440, height: 900 });
     await visit("");
     await shot("home-en-desktop");
+    const brandBase = `${base}brand/`;
+    const manifest = JSON.parse(await readFile(join(dir, "brand/site.webmanifest"), "utf8"));
+    assert.equal(manifest.scope, base);
+    assert.equal(manifest.start_url, base);
+    assert.deepEqual(
+      manifest.icons.map((i) => i.src),
+      [192, 512].map((size) => `${brandBase}${size}.png`),
+    );
+    for (const size of [16, 32, 96, 180, 192, 512]) {
+      const png = await readFile(join(dir, "brand", `${size}.png`));
+      assert.equal(png.readUInt32BE(16), size);
+      assert.equal(png.readUInt32BE(20), size);
+      if (size <= 180)
+        assert.equal(await page.locator(`link[href="${brandBase}${size}.png"]`).count(), 1);
+    }
+    assert.equal(
+      new URL(await page.locator('meta[property="og:image"]').getAttribute("content")).pathname,
+      `${brandBase}512.png`,
+    );
+    assert.equal(await page.locator(".footer-grid nav").count(), 3);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.locator(".masthead.compact").waitFor();
+    await page.locator(".to-top").click();
+    await page.waitForFunction(() => scrollY === 0 && !document.querySelector(".masthead.compact"));
+    await visit("");
     await page.keyboard.press("Tab");
     assert.equal(await page.locator(".skip:focus-visible").count(), 1);
     await page.keyboard.press("Enter");
@@ -86,10 +115,15 @@ async function check(browser, dir, base) {
       for (const lang of ["en", "si"]) {
         await visit(`${lang}/`);
         if (width === 390) await shot(`home-${lang}-mobile`);
+        assert.equal(
+          await page.locator(`.footer-grid a[href="${base}${lang}/levels/ol/"]`).count(),
+          1,
+        );
         await page.locator(".menu").focus();
         await page.keyboard.press("Enter");
         await page.keyboard.press("Tab");
         assert.equal(await page.locator("#navigation a:focus-visible").count(), 1);
+        assert.equal(await page.locator("#navigation a svg:visible").count(), 6);
         await page.keyboard.press("Escape");
         assert.equal(await page.locator(".menu:focus").count(), 1);
         assert.equal(await page.locator("#navigation").isVisible(), false);
@@ -128,6 +162,18 @@ async function check(browser, dir, base) {
       });
       await layout();
     }
+    const basic = await browser.newPage({
+      javaScriptEnabled: false,
+      viewport: { width: 320, height: 700 },
+    });
+    try {
+      await basic.goto(`${root}si/`);
+      assert.equal(await basic.locator(".menu").isVisible(), false);
+      assert.equal(await basic.locator("#navigation a:visible").count(), 6);
+      assert.equal(await basic.evaluate(() => document.documentElement.scrollWidth), 320);
+    } finally {
+      await basic.close();
+    }
     await visit("bad/address/");
     assert.equal(await page.locator(".prose [lang=si] a").getAttribute("href"), `${base}si/`);
     assert.deepEqual(errors, []);
@@ -149,7 +195,7 @@ try {
   await check(browser, "site/dist", "/");
   const project = await readFile("site/dist-project/index.html", "utf8");
   const base = project.match(/href="(\/[A-Za-z0-9_.-]+\/)en\/"/)?.[1];
-  assert.ok(base,"Build the GitHub project path before running UI checks.");
+  assert.ok(base, "Build the GitHub project path before running UI checks.");
   await check(browser, "site/dist-project", base);
 } finally {
   await browser.close();

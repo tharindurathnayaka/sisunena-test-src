@@ -7,7 +7,7 @@ const project = process.env.SISUNENA_PROJECT;
 export default defineConfig({
   output: "static",
   integrations: [catalogBuild("resources")],
-  site: project ? undefined : "https://www.sisunena.lk",
+  site: project ? "https://tharindurathnayaka.github.io" : "https://www.sisunena.lk",
   base: projectBase(project),
   outDir: project ? "./dist-project" : "./dist",
   devToolbar: { enabled: false },
