@@ -160,9 +160,10 @@ function panel(number, title, body) {
 function assets() {
   const paper = isPaper(draft.type);
   const available = Object.fromEntries(
-    (paper ? ["questions", "solutions", "scheme"] : ["notes", "video", "practice", "transcript"]).map(
-      (k) => [k, roles[k]],
-    ),
+    (paper
+      ? ["questions", "solutions", "scheme"]
+      : ["notes", "video", "practice", "transcript"]
+    ).map((k) => [k, roles[k]]),
   );
   return (
     '<section class="panel">' +
@@ -189,7 +190,11 @@ function assets() {
             ? field(`${p}source.video`, "Video URL or ID", "YouTube link")
             : s.provider === "site"
               ? drop(i, s.file)
-              : field(`${p}source.url`, "Drive viewer link", "https://drive.google.com/file/d/…/view") +
+              : field(
+                  `${p}source.url`,
+                  "Drive viewer link",
+                  "https://drive.google.com/file/d/…/view",
+                ) +
                 field(
                   `${p}source.download`,
                   "Verified Drive download link (optional)",
@@ -229,24 +234,37 @@ function draw() {
   const lang = ad ? ["en", "si"] : ["en", "si", "ta"];
   $("#heading").textContent = d.id || draft.saved ? "Edit draft" : "New draft";
   $("#types").innerHTML = Object.entries(types)
-    .map(([key, label]) => `<button data-type="${key}" aria-pressed="${key === type}">${label}</button>`)
+    .map(
+      ([key, label]) =>
+        `<button data-type="${key}" aria-pressed="${key === type}">${label}</button>`,
+    )
     .join("");
   const classification =
     (prov
       ? select(
           "data.grade",
           "Grade",
-          Object.fromEntries(Array.from({ length: 8 }, (_, i) => [String(i + 6), `Grade ${i + 6}`])),
+          Object.fromEntries(
+            Array.from({ length: 8 }, (_, i) => [String(i + 6), `Grade ${i + 6}`]),
+          ),
         ) +
         '<label class="field">Exam group<input disabled value="' +
         (+d.grade > 11 ? "A/L" : "O/L") +
         ' · Automatic"></label>' +
         select("data.province", "Province", config.provinces, "Select province") +
         select("data.term", "Term", { 1: "Term 1", 2: "Term 2", 3: "Term 3" })
-      : select("data.level", "Level", type === "course" ? { ...levels, general: "General" } : levels)) +
+      : select(
+          "data.level",
+          "Level",
+          type === "course" ? { ...levels, general: "General" } : levels,
+        )) +
     select("data.subject", "Subject", allowed, "Select subject") +
     (ad
-      ? select("data.mode", "Delivery", { online: "Online", "in-person": "In person", hybrid: "Hybrid" })
+      ? select("data.mode", "Delivery", {
+          online: "Online",
+          "in-person": "In person",
+          hybrid: "Hybrid",
+        })
       : select("data.medium", "Study medium", prov ? { si: "Sinhala", en: "English" } : media)) +
     (paper
       ? field("data.year", "Official exam year", "YYYY", "number") +
@@ -447,7 +465,9 @@ function compareLocations(report) {
       ? `site/public/files/${report.record.id}/${file.key}.pdf`
       : "Enter a permanent ID to see the path.";
     const selected = '<span class="tag">Selected</span>';
-    const siteTotal = file.bytes ? bytes(otherBytes + file.bytes) : `${bytes(otherBytes)} + this PDF`;
+    const siteTotal = file.bytes
+      ? bytes(otherBytes + file.bytes)
+      : `${bytes(otherBytes)} + this PDF`;
     box.innerHTML = `<div class="compare-grid">
       <section class="${onSite ? "current" : ""}">
         <strong>Website</strong> ${onSite ? selected : ""}
@@ -592,7 +612,9 @@ async function attach(target, files) {
     for (const item of files) {
       if (!poster && !/\.pdf$/i.test(item.name)) throw new Error("Choose a PDF.");
       if (item.size > (poster ? 5242880 : 5000000))
-        throw new Error(poster ? "Choose a smaller poster." : "Use Google Drive for a PDF over 5 MB.");
+        throw new Error(
+          poster ? "Choose a smaller poster." : "Use Google Drive for a PDF over 5 MB.",
+        );
       const file = await api(poster ? "poster" : "pdf", item);
       file.name = item.name;
       if (
@@ -608,7 +630,10 @@ async function attach(target, files) {
       posterUrl = URL.createObjectURL(thumb);
       draft.banner = staged[0];
     } else {
-      draft.assets[Number(target)].source = { provider: "site", file: staged.shift() };
+      draft.assets[Number(target)].source = {
+        provider: "site",
+        file: staged.shift(),
+      };
       for (const file of staged) {
         const next = asset(isPaper(draft.type) ? "solutions" : "practice", "site");
         next.source.file = file;
@@ -686,7 +711,9 @@ async function prepare() {
     const report = await api("check", draft);
     update(report);
     if (report.errors.length)
-      throw new Error(`Please complete the remaining checks.\n${report.errors.slice(0, 3).join("\n")}`);
+      throw new Error(
+        `Please complete the remaining checks.\n${report.errors.slice(0, 3).join("\n")}`,
+      );
     status("Building pages…");
     prepared = await api("prepare", draft);
     page = "path";
@@ -770,7 +797,9 @@ async function init() {
   config = await api("init");
   $("#targets").innerHTML = `${Object.entries(config.repositories)
     .map(([key, url]) => `<b>${esc(key === "source" ? "Source" : "Hosting")}</b>${esc(url)}`)
-    .join("")}<p>Production repositories are excluded from tests. See Release history for the current destination.</p>`;
+    .join(
+      "",
+    )}<p>Production repositories are excluded from tests. See Release history for the current destination.</p>`;
   $("#choices").innerHTML = Object.entries(types)
     .map(([key, label]) => `<button data-type="${key}">${label}</button>`)
     .join("");
@@ -782,7 +811,10 @@ async function init() {
   );
   lock(false);
 }
-const publishing = releaseControls(api);
+const publishing = releaseControls(api, async (key) => {
+  config.drafts = await api("drafts");
+  await activate(await api("restore", { key }));
+});
 init().catch((e) => {
   status("Could not load");
   warn(e.message);

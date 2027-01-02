@@ -1,4 +1,4 @@
-name: Prepare test Pages release
+name: Prepare verified Pages release
 on:
   push:
     branches: [main]
@@ -6,12 +6,12 @@ permissions:
   contents: read
 jobs:
   pages:
-    if: github.repository == 'tharindurathnayaka/sisunena-test-src'
+    if: github.repository == 'tharindurathnayaka/sisunena-test-src' || github.repository == 'tharindurathnayaka/sisunana-website-src'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
-      HOST_REPO: tharindurathnayaka/sisunena-test-host
+      HOST_REPO: ${{ github.repository == 'tharindurathnayaka/sisunena-test-src' && 'tharindurathnayaka/sisunena-test-host' || 'tharindurathnayaka/sisunana-website-host' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

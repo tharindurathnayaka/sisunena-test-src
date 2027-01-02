@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>How Sisunena publishes a paper</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7fc;color:#142f53;font:16px/1.55 system-ui,sans-serif}main{margin:auto;max-width:1040px;padding:32px 24px}header,.controls,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #cfdded;padding-bottom:16px}header b{font-size:22px;letter-spacing:-.7px;color:#0759bb}small,#where{font-size:13px;font-weight:700;color:#426080}h1{font-size:clamp(26px,4vw,39px);letter-spacing:-.04em;margin:22px 0 2px;line-height:1.2}p{margin:8px 0 16px}button{font:inherit;font-weight:650;color:#1a4a80;border:1px solid #c4d6ec;background:white;padding:10px 15px;border-radius:10px;cursor:pointer}button:hover{border-color:#1462c6}button[aria-pressed=true],button[aria-current=step],#next{background:#095bc1;color:white;border-color:#095bc1}button:focus-visible{outline:3px solid #e49a20;outline-offset:3px}button:disabled{opacity:.45;cursor:default}.controls{margin:24px 0 16px}.controls div{display:flex;gap:6px}.controls button{font-size:14px}.layout{display:grid;grid-template-columns:225px 1fr;gap:16px}nav{display:grid;gap:6px}nav button{text-align:left;font-size:15px}article,details{background:white;border:1px solid #d6e1ee;border-radius:16px;padding:24px;min-width:0}article{display:flex;flex-direction:column}h2{margin:3px 0 0;line-height:1.3;font-size:23px}pre,code{font:14px/1.6 Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}pre{margin:0 0 20px;background:#112f55;color:#d8f2ff;border-radius:10px;padding:16px}footer{margin-top:auto}summary{cursor:pointer;font-weight:700}details{margin-top:14px;padding:16px 20px}dt{font-weight:700;margin-top:12px}dd{margin:2px 0;color:#34506c}#status{color:#075c59;font-size:14px;font-weight:650;margin-bottom:18px}@media(max-width:660px){main{padding:16px}.layout{display:block}nav{grid-template-columns:1fr 1fr;margin-bottom:12px}nav button{font-size:13px;padding:9px}article{padding:16px}.controls{margin-top:14px}pre{font-size:12px}}
+</style>
+<main>
+<header><b>Sisunena</b><small>Phase 8 · Offline walkthrough</small></header>
+<h1>How does a paper reach a student?</h1>
+<p>Follow an example 2026 O/L maths paper. This demo runs on your computer and sends nothing to GitHub.</p>
+<section class="controls"><strong>Where is the PDF stored?</strong><div><button id="site" aria-pressed="true">Website</button><button id="drive" aria-pressed="false">Google Drive</button></div></section>
+<div class="layout">
+<nav aria-label="Publishing steps"></nav>
+<article>
+<div aria-live="polite"><div id="where"></div><h2 id="title"></h2><p id="body"></p><pre id="files"></pre><div id="status"></div></div>
+<footer><button id="prev">← Back</button><small id="count"></small><button id="next">Next →</button></footer>
+</article>
+</div>
+<details><summary>Which files do I open in VS Code?</summary><dl>
+<dt><code>apps/publisher/</code></dt><dd>The dashboard. Start with editor.mjs for the form, server.mjs for local requests, github.mjs for GitHub access and releases.mjs for the publishing steps.</dd>
+<dt><code>content/resources/</code> and <code>content/taxonomy/</code></dt><dd>Paper and lesson records, plus shared subjects and search terms. JSON holds structured text. It does not contain the PDF itself.</dd>
+<dt><code>site/src/pages/[lang]/r/[id].astro</code></dt><dd>The template for individual resource pages. Astro replaces [lang] and [id] with actual values during the build.</dd>
+<dt><code>site/src/components/FileActions.astro</code></dt><dd>Chooses which open and download buttons to show.</dd>
+<dt><code>site/src/index-data.ts</code> and <code>site/src/finder.ts</code></dt><dd>The first prepares search data at build time. The second runs in the browser after conversion to JavaScript.</dd>
+<dt><code>.github/workflows/</code></dt><dd>GitHub runs validate.yml for checks and pages.yml to build the test website. The hosting repository contains receive.yml.</dd>
+<dt><code>site/dist-project/</code></dt><dd>A generated copy of the project website. Edit the source and rebuild. Direct edits here will be overwritten.</dd>
+</dl></details>
+<details><summary>What happens if something fails?</summary><p>A failed check prevents automatic merging. A failed deployment leaves the last successful version available. If the public verification fails, check the actual site before assuming which version is live. In Release history, use Resume to continue the saved operation.</p><p>To replace a file, reopen the same draft and keep the ID. Roll back restores the previous version. Withdraw removes the public pages and website file in a new release. Copies in Git history or on Google Drive remain.</p></details>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+let step=0,drive=false;
+const labels=['Draft','Preview','Submit','Check and merge','Build and deploy','Student view'];
+const nav=document.querySelector('nav');
+labels.forEach((label,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'  ·  '+label;b.onclick=()=>{step=i;render()};nav.append(b)});
+function render(){
+const pdf='files/ol-maths-2026/questions.pdf';
+const steps=[
+['Your PC · Admin dashboard','Create a draft','Enter the title, year, level, subject and medium. '+(drive?'Paste a public Drive viewer link. Check the link while signed out.':'Choose the PDF from your computer.'),'ID      ol-maths-2026\nYear    2026\nMedium  English\nSource  '+(drive?'Google Drive link':'Website PDF'),'Only the local draft has changed.'],
+['Your PC · Node.js and Astro','Preview both languages','Node.js runs the dashboard and checks the record. Astro uses one template to show how both pages will look.','en/r/ol-maths-2026/\nsi/r/ol-maths-2026/','The public website is still unchanged.'],
+['GitHub · sisunena-test-src','Propose one change','Sign in to GitHub through the GitHub App. After you confirm Publish, the dashboard uses GitHub’s API to create a branch, save one commit and open a pull request.','content/resources/paper/ol-maths-2026.json'+(drive?'\n\nThe JSON holds the Drive link.':'\nsite/public/'+pdf),'The proposal is visible in the public source repository. Students still see the previous website.'],
+['GitHub Actions · validate.yml','Run the required checks','A temporary computer runs the tests. The dashboard checks that the branch is current and asks GitHub to merge it into main only after validation passes.','Check the catalog and files\nBuild the pages\nTest the website and dashboard in Chromium','Keep the dashboard open. If interrupted, use Release history → Resume.'],
+['GitHub Actions · Source and host','Build and deploy','After the merge, pages.yml runs Astro and packages the site. The dashboard tells the host which build to use. The host checks the commit and both workflows, then deploys that package to Pages.','site/dist-project/\n  en/r/ol-maths-2026/index.html\n  si/r/ol-maths-2026/index.html\n  data/library-….json\n  release.json'+(drive?'':'\n  '+pdf),'The dashboard verifies the release and both pages'+(drive?'. The Drive link still needs a manual access check.':' and compares the PDF bytes.')],
+['Student device · Web browser','Open the paper','The browser receives ready-made HTML, CSS and JavaScript. Search and filters work in the browser. '+(drive?'The student opens the file on Drive. A separate download button needs a verified download link.':'The student opens or downloads the same PDF from either language page.'),'English  →  /en/r/ol-maths-2026/\nSinhala  →  /si/r/ol-maths-2026/\n\nBoth use '+(drive?'one Drive file.':'one website PDF.'),'The website stays available when the admin PC is off.']
+];
+const data=steps[step];['where','title','body','files','status'].forEach((id,i)=>el(id).textContent=data[i]);
+[...nav.children].forEach((b,i)=>b.setAttribute('aria-current',i===step?'step':'false'));
+el('site').setAttribute('aria-pressed',String(!drive));el('drive').setAttribute('aria-pressed',String(drive));
+el('prev').disabled=step===0;el('next').textContent=step===5?'Restart':'Next →';el('count').textContent=(step+1)+' of 6';
+}
+el('site').onclick=()=>{drive=false;render()};el('drive').onclick=()=>{drive=true;render()};el('prev').onclick=()=>{if(step>0)step--;render()};el('next').onclick=()=>{step=(step+1)%6;render()};render();
+</script>
+</html>

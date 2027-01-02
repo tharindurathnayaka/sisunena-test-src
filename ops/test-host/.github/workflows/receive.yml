@@ -1,0 +1,95 @@
+name: Receive verified site
+run-name: Sisunena ${{ github.event.client_payload.commit || 'publish checked main' }}
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [sisunena-pages]
+permissions: {}
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  pending:
+    if: github.ref == 'refs/heads/main' && github.repository == 'tharindurathnayaka/sisunena-test-host'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: tharindurathnayaka/sisunena-test-src
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            latest=$(gh api "repos/$SOURCE/commits/main" --jq .sha)
+            live=$(curl -fsS --max-time 15 "https://tharindurathnayaka.github.io/sisunena-test-host/release.json" | jq -r .commit || true)
+            if [[ "$live" == "$latest" ]]; then exit 0; fi
+            state=$(gh api "repos/$SOURCE/actions/workflows/pages.yml/runs?event=push&branch=main&head_sha=$latest" --jq '.workflow_runs[0].conclusion')
+            if [[ "$state" != success ]]; then exit 0; fi
+          fi
+          echo "ready=yes" >> "$GITHUB_OUTPUT"
+  receive:
+    needs: pending
+    if: needs.pending.outputs.ready == 'yes' && github.ref == 'refs/heads/main' && github.repository == 'tharindurathnayaka/sisunena-test-host'
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify the source run, latest main and artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: tharindurathnayaka/sisunena-test-src
+          RUN: ${{ github.event.client_payload.run }}
+          COMMIT: ${{ github.event.client_payload.commit }}
+        run: |
+          set -euo pipefail
+          trap 'echo "::error::Could not verify the test release at script line $LINENO"' ERR
+          latest="$(gh api "repos/$SOURCE/commits/main" --jq .sha)"
+          if [[ "$GITHUB_EVENT_NAME" != repository_dispatch ]]; then
+            COMMIT="$latest"
+            RUN="$(gh api "repos/$SOURCE/actions/workflows/pages.yml/runs?event=push&branch=main&head_sha=$COMMIT" --jq '.workflow_runs[0].id')"
+          fi
+          [[ "$RUN" =~ ^[0-9]+$ && "$COMMIT" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$latest" == "$COMMIT" ]]
+          for attempt in {1..75}; do
+            run="$(gh api "repos/$SOURCE/actions/runs/$RUN")"
+            [[ "$(jq -r .status <<< "$run")" == completed ]] && break
+            sleep 4
+          done
+          jq -e --arg sha "$COMMIT" '.head_sha==$sha and .event=="push" and .head_branch=="main" and .path==".github/workflows/pages.yml" and .conclusion=="success"' <<< "$run"
+          for attempt in {1..45}; do
+            check="$(gh api "repos/$SOURCE/actions/workflows/validate.yml/runs?event=push&branch=main&head_sha=$COMMIT" --jq '.workflow_runs[0].conclusion // "pending"')"
+            [[ "$check" == pending ]] || break
+            sleep 5
+          done
+          [[ "$check" == success ]] || { echo "::error::Source validation result is $check"; exit 1; }
+          [[ "$(gh api "repos/$SOURCE/commits/main" --jq .sha)" == "$COMMIT" ]]
+          gh run download "$RUN" --repo "$SOURCE" -n "validated-pages-$COMMIT" --dir public || { echo "::error::The host could not download the checked source artifact"; exit 1; }
+          jq -e --arg sha "$COMMIT" '.commit==$sha' public/release.json
+          test -f public/index.html
+          test ! -e public/banners
+          test ! -e public/apps
+          test ! -e public/private
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: public
+  deploy:
+    needs: receive
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

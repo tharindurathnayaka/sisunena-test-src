@@ -1,3 +1,4 @@
+import { importResource } from "./handover.mjs";
 import { randomUUID } from "node:crypto";
 import { readFile, writeFile, mkdir, rename, lstat } from "node:fs/promises";
 import { join } from "node:path";
@@ -19,7 +20,9 @@ function changedFields(before, actual) {
     const old = JSON.parse(before);
     const current = JSON.parse(actual);
     const keys = new Set([...Object.keys(old), ...Object.keys(current)]);
-    return [...keys].filter((k) => JSON.stringify(old[k]) !== JSON.stringify(current[k])).join(", ");
+    return [...keys]
+      .filter((k) => JSON.stringify(old[k]) !== JSON.stringify(current[k]))
+      .join(", ");
   } catch {
     return "";
   }
@@ -85,6 +88,7 @@ export async function releases(store, options = {}) {
     jobs: jobs.map((j) => ({
       id: j.id,
       action: j.action,
+      publisher: j.publisher,
       resource: j.resource,
       stage: j.stage,
       created: j.created,
@@ -128,7 +132,9 @@ export async function releases(store, options = {}) {
     const current = prior?.after;
     const blocked = current && current.draft !== draft.key;
     const binding = { next, previous: prior?.id ?? null };
-    await writeFile(join(dir, `${plan.key}.json`), JSON.stringify(binding), { flag: "wx" });
+    await writeFile(join(dir, `${plan.key}.json`), JSON.stringify(binding), {
+      flag: "wx",
+    });
     return {
       mode: config.mode,
       source: config.source,
@@ -165,6 +171,10 @@ export async function releases(store, options = {}) {
         "Choose the latest merged change.",
       );
       resource = previous.resource;
+      check(
+        action !== "rollback" || previous.action !== "import",
+        "No earlier local revision for this import.",
+      );
       after = action === "rollback" ? previous.before : null;
       check(previous.after || after, "Already withdrawn.");
     }
@@ -187,6 +197,7 @@ export async function releases(store, options = {}) {
     const job = {
       id: randomUUID(),
       request: key,
+      publisher: provider.identity(),
       action,
       resource,
       stage: "queued",
@@ -220,7 +231,8 @@ export async function releases(store, options = {}) {
         );
       }
       const bytes = next.get(path);
-      if (!bytes || !expected || digest(bytes) !== digest(expected)) changes.set(path, bytes ?? null);
+      if (!bytes || !expected || digest(bytes) !== digest(expected))
+        changes.set(path, bytes ?? null);
     }
     check(changes.size, "No files changed.");
     job.base = main;
@@ -231,7 +243,7 @@ export async function releases(store, options = {}) {
   async function step(id) {
     const job = jobs.find((j) => j.id === id);
     check(job && !job.superseded, "Select a current release.");
-    if (job.stage === verified) return job;
+    if (job.stage === verified || job.stage === "imported") return job;
     check(!job.merge || latest(jobs, job.resource) === job, "A newer change has already merged.");
     try {
       check(provider.identity(), "Sign in to resume the saved operation.");
@@ -268,6 +280,28 @@ export async function releases(store, options = {}) {
     if (name === "logout" && !sim) {
       provider.signOut();
       return state();
+    }
+    if (!sim && name === "catalog" && provider.identity()) return provider.catalog();
+    if (!sim && name === "import" && provider.identity()) {
+      check(!running, "Finish the current operation first.");
+      running = true;
+      try {
+        const job = await importResource(store, provider, body.metadata);
+        check(
+          !jobs.some(
+            (j) =>
+              j.resource === job.resource &&
+              !j.superseded &&
+              !["verified", "imported"].includes(j.stage),
+          ),
+          "Resolve pending changes first.",
+        );
+        jobs.unshift(job);
+        await save();
+        return { key: job.after.draft };
+      } finally {
+        running = false;
+      }
     }
     check(["submit", "step"].includes(name), "Unknown release command.");
     check(!running, "Release is already being processed.");

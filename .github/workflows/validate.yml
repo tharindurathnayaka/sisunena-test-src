@@ -13,6 +13,32 @@ jobs:
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
     steps:
+      - name: Check the publishing account and changed paths
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          host=tharindurathnayaka/sisunena-test-host
+          if [[ "$GITHUB_REPOSITORY" == tharindurathnayaka/sisunana-website-src ]]; then
+            host=tharindurathnayaka/sisunana-website-host
+            if [[ "$BRANCH" != publish/* ]]; then
+              [[ "$AUTHOR" == tharindurathnayaka || "$AUTHOR" == 'github-actions[bot]' ]]
+              exit
+            fi
+          elif [[ "$BRANCH" != publish/* ]]; then
+            exit 0
+          fi
+          active=$(gh api "repos/$host/contents/publisher.json?ref=main" --jq '.content | @base64d | fromjson | .activePublisher')
+          [[ "${AUTHOR,,}" == "${active,,}" ]]
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/paths"
+          test -s "$RUNNER_TEMP/paths"
+          while read -r path; do
+            [[ "$path" =~ ^(content/resources/(paper|lesson)/[a-z0-9-]+\.json|site/public/files/[a-z0-9-]+/[a-z0-9-]+\.pdf)$ ]]
+          done < "$RUNNER_TEMP/paths"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -21,7 +47,7 @@ jobs:
           node-version: '24.19.0'
       - run: npm ci --ignore-scripts
       - run: npm run verify
-      - run: npm run build:project -- sisunena-test-host
+      - run: npm run build:project -- ${{ github.repository == 'tharindurathnayaka/sisunana-website-src' && 'sisunana-website-host' || 'sisunena-test-host' }}
       - name: Install the browser pinned by the lockfile
         run: node node_modules/playwright-core/cli.js install chromium --only-shell
       - name: Check the website in Chromium
