@@ -8,5 +8,6 @@ const t = copy[lang];
 <search><form class="search-box" action={href(lang,"search")} method="get">
   <Icon name="search" size={23} />
   <input id="query" name="q" type="search" maxlength="140" aria-label={t.hint} placeholder={lang==="si"?"විෂය, විභාගය හෝ වසර":"Subject, exam or year"} />
+  <slot/>
   <button type="submit">{t.search}</button>
 </form></search>

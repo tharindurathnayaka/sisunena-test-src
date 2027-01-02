@@ -1,0 +1,24 @@
+---
+import { type Language, copy } from "../i18n";
+import Search from "./Search.astro";
+import Icon from "./Icon.astro";
+interface Props { lang: Language }
+const {lang} = Astro.props;
+const t = copy[lang];
+---
+<div class="home-search">
+  <Search lang={lang}>
+    <button class="erase" type="button" aria-label={t.clearSearch} hidden><Icon name="close" size={17}/></button>
+  </Search>
+  <div class="suggestions" hidden>
+    <div class="suggestions-top">
+      <strong id="choices-label" data-subjects={t.suggestions} data-recent={t.recentSearches}></strong>
+      <button type="button" class="forget">{t.clearSearches}</button>
+    </div>
+    <div id="choices" role="listbox" aria-labelledby="choices-label"></div>
+  </div>
+</div>
+<script>
+  import { enhanceSearch } from "../home-search";
+  document.querySelectorAll<HTMLElement>(".home-search").forEach(enhanceSearch);
+</script>
