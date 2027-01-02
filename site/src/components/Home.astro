@@ -7,7 +7,6 @@ import Levels from "./Levels.astro";
 import Resources from "./Resources.astro";
 import {type Language, href, copy, directories} from "../i18n";
 import Icon from "./Icon.astro";
-import "../styles/learning.css";
 import "../styles/home.css";
 import {resources} from "../library";
 interface Props { lang: Language }
@@ -37,6 +36,13 @@ const recent = [...resources].sort((a,b)=>b.updated.localeCompare(a.updated)).sl
   </section>
   <div class="wrap content">
     <Levels lang={lang}/>
+    <section class="block recent-resources">
+      <div class="section-heading">
+        <h2>{t.recentUpdates}</h2>
+        {recent.length > 0 && <a href={`${href(lang,"search")}?sort=updated`}>{t.allResources}<Icon name="arrow" size={18}/></a>}
+      </div>
+      <Resources lang={lang} items={recent}/>
+    </section>
     <section class="block">
       <h2>{t.moreLearning}</h2>
       <div class="learning-links">
@@ -46,10 +52,6 @@ const recent = [...resources].sort((a,b)=>b.updated.localeCompare(a.updated)).sl
           <Icon name="arrow" size={22}/>
         </a>)}
       </div>
-    </section>
-    <section class="block">
-      <h2>{t.latest}</h2>
-      <Resources lang={lang} items={recent}/>
     </section>
   </div>
 </Shell>

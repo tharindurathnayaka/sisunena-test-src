@@ -1,29 +1,52 @@
 ---
 import { type Resource, provinces, subjects } from "@sisunena/catalog";
 import { type Language, copy, href } from "../i18n";
-import {formats,study} from "../study";
+import { formats, languageFor, study } from "../study";
 import { paperCopy } from "../papers";
+import Icon from "./Icon.astro";
+
 interface Props { lang: Language; item: Resource }
-const {lang, item:r} = Astro.props;
+const { lang, item } = Astro.props;
 const t = copy[lang];
-const paper = r.kind==="paper" ? r : null;
-const regional = paper?.series==="provincial" ? paper : null;
-const subject = subjects.get(r.subject);
-const province = regional && provinces.get(regional.province);
-const titleLang = r.title[lang] ? lang : r.title[r.medium] ? r.medium : r.title.en ? "en" : r.title.si ? "si":"ta";
-const meta = [t[r.level],subject?.[lang],r.grade && `${t.grade} ${r.grade}`,province?.[lang],regional && `${t.term} ${regional.term}`,t.medium[r.medium]];
+const paper = item.kind === "paper" ? item : null;
+const regional = paper?.series === "provincial" ? paper : null;
+const type = regional ? "provinces" : paper ? "papers" : "lessons";
+const icon = item.kind === "lesson" && !item.assets.some(a => a.role === "video") ? "book" : type;
+const titleLang = languageFor(item.title, item.medium, lang);
+const meta = [
+  t[item.level],
+  subjects.get(item.subject)?.[lang],
+  item.grade && !(item.grade === 5 && item.level === "grade5") && `${t.grade} ${item.grade}`,
+  regional && provinces.get(regional.province)?.[lang],
+  regional && `${t.term} ${regional.term}`,
+  t.medium[item.medium],
+];
+const answers = paper && [
+  paper.assets.some(a => a.role === "scheme") && t.scheme,
+  paper.assets.some(a => a.role === "solutions") && t.solutions,
+].filter(Boolean);
 ---
-<article class="card" data-resource={r.id} data-year={paper?.year}>
-  <strong>{r.kind==="lesson" ? formats(r,lang) : [r.year,r.heldYear && r.heldYear!==r.year && `${t.held} ${r.heldYear}`].filter(Boolean).join(" · ")}</strong>
-  <h3 lang={titleLang}>{r.title[titleLang]}</h3>
-  <p>{meta.filter(Boolean).join(" · ")}</p>
-  <div class="assets">
-    {paper ? <>
-      <a href={href(lang,`r/${paper.id}`)}>{paperCopy[lang].view} · PDF</a>
-      {paper.assets.some(a=>a.role==="scheme") && <span>{t.scheme}</span>}
-      {paper.assets.some(a=>a.role==="solutions") && <span>{t.solutions}</span>}
-    </> : <a href={href(lang,`r/${r.id}`)}>{study[lang].open}</a>}
-    {paper && !r.assets.some(a=>a.role==="scheme"||a.role==="solutions") && <span>{t.noAnswer}</span>}
+<article class="card" data-resource={item.id} data-year={paper?.year} data-type={type}>
+  <div class="resource-icon"><Icon name={icon} size={25}/></div>
+  <div class="resource-info">
+    <div class="resource-kind">
+      <strong>{regional ? t.termPaper : paper ? t.pastPaper : t.lesson}</strong>
+      {paper && <span>{paper.year}{paper.heldYear && paper.heldYear !== paper.year && ` · ${t.held} ${paper.heldYear}`}</span>}
+    </div>
+    <h3 lang={titleLang}>{item.title[titleLang]}</h3>
+    <p>{meta.filter(Boolean).join(" · ")}</p>
+    {item.credit && <small>{t.source} · <bdi>{item.credit}</bdi></small>}
   </div>
-  <small>{r.credit}</small>
+  <div class="resource-action">
+    {answers && <span class:list={[{ available: answers.length > 0 }]}>
+      {answers.length > 0 && <Icon name="check" size={16}/>}
+      {answers.join(" · ") || t.noAnswer}
+    </span>}
+    {item.kind === "lesson" && <span>{formats(item,lang)}</span>}
+    <a href={href(lang,`r/${item.id}`)}>
+      {paper ? `${paperCopy[lang].view} · PDF` : study[lang].open}
+      <span class="resource-title" lang={titleLang}>{item.title[titleLang]}</span>
+      <Icon name="arrow" size={18}/>
+    </a>
+  </div>
 </article>

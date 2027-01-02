@@ -26,7 +26,7 @@ async function check(browser, dir, base) {
     await page.evaluate(() => document.fonts.ready);
     const failures = await page.evaluate(() => [
       ...(document.documentElement.scrollWidth > innerWidth ? ["window"] : []),
-      ...[...document.querySelectorAll("h1,h2,.tile,.brand,nav,.search-box,.bar,.empty,.selection")]
+      ...[...document.querySelectorAll("h1,h2,.tile,.card,.learning-links a,.brand,nav,.search-box,.bar,.empty,.selection")]
         .filter((el) => el.scrollWidth > el.clientWidth + 1)
         .map((el) => el.outerHTML.slice(0, 80)),
       ...[...document.images].filter((img) => !img.naturalWidth).map((img) => img.src),
@@ -48,6 +48,32 @@ async function check(browser, dir, base) {
     for (const lang of ["en", "si"]) {
       await page.setViewportSize({ width: 1161, height: 780 });
       await visit(`${lang}/`);
+      for (const level of ["grade5", "ol", "al"]) {
+        const tile = page.locator(`.tile.${level}`);
+        assert.equal(await tile.getAttribute("href"), `${base}${lang}/levels/${level}/`);
+        assert.ok(await tile.locator(".level-art img").isVisible());
+      }
+      const updates = page.locator(".recent-resources");
+      const cards = updates.locator(".card");
+      const count = await cards.count();
+      assert.ok(count <= 6);
+      if (count) {
+        const first = cards.first();
+        const id = await first.getAttribute("data-resource");
+        assert.equal(await first.locator("a").getAttribute("href"), `${base}${lang}/r/${id}/`);
+        if (count === 1) {
+          assert.ok(await first.evaluate((el) => el.offsetWidth === el.parentElement.offsetWidth));
+        }
+        await first.locator("h3").click({ force: true });
+        await page.waitForURL(`${root}${lang}/r/${id}/`);
+        await visit(`${lang}/`);
+        await updates.locator(".section-heading a").click();
+        await page.waitForURL(`${root}${lang}/search/?sort=updated`);
+        await page.waitForFunction(() => document.querySelector("[name=sort]")?.value === "updated");
+        await visit(`${lang}/`);
+      } else {
+        assert.ok(await updates.locator(".empty").isVisible());
+      }
       for (const section of ["classes", "courses"]) {
         const path = `${base}${lang}/${section}/`;
         assert.equal(await page.locator(`.learning-links a[href="${path}"]`).count(), 1);
