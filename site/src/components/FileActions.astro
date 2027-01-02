@@ -15,17 +15,17 @@ const open=site ? base+source.path : source.provider==="drive" ? source.url : `h
 const download=site ? open : source.provider==="drive" ? source.webContentLink : undefined;
 const action=site?p.open:p.drive;
 ---
+<div class="material">
 {source.provider==="youtube" ?
   <div class="file-row video-file" id={`file-${key}`}>
-    <div><h3>{name}</h3><p>YouTube{seconds && ` · ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`}</p></div>
+    <div class="file-name"><Icon name="lessons" size={24}/><div><h3>{name}</h3><p>YouTube{seconds && ` · ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`}</p></div></div>
     <a href={open} rel="noreferrer"><Icon name="lessons"/>{t.watch}</a>
   </div> :
   <div class="document-file file-row" id={`file-${key}`}>
-    <div>
+    <div class="file-name"><Icon name="papers" size={24}/><div>
       <h3>{name}</h3>
-      <p>{["PDF",sizeLabel(bytes)].filter(Boolean).join(" · ")}</p>
-      <small>{resourceId} / {key}</small>
-    </div>
+      <p>{["PDF",sizeLabel(bytes),site?"Sisunena":"Google Drive"].filter(Boolean).join(" · ")}</p>
+    </div></div>
     <div class="file-actions">
       <a href={open} rel="noreferrer" aria-label={`${action} · ${name}`}>
         {action}<Icon name="arrow" size={17}/>
@@ -37,17 +37,26 @@ const action=site?p.open:p.drive;
     </div>
   </div>}
 <Report lang={lang} resourceId={resourceId} fileKey={key} name={name} url={open}/>
+</div>
 <style>
+  .file-name {display:flex;align-items:center;gap:13px;min-width:0}
+  .file-name > :global(svg) {background:#e8f2ff;color:var(--blue);border-radius:13px;width:44px;height:44px;padding:10px}
+  .video-file .file-name > :global(svg) {color:white;background:#ffffff24}
+  .file-name h3 {font-size:18px}
+  .file-name p {margin-top:3px}
+  .material {border:1px solid var(--line);border-radius:18px;margin-bottom:18px;background:white;box-shadow:0 4px 14px #193d7009}
+  .material:has(:target){border-color:#4988dd}
+  .material .file-row {margin:0;border:0;border-radius:17px 17px 0 0;box-shadow:none;scroll-margin-block:20px}
   .file-actions {display:flex;flex-wrap:wrap;align-items:center;gap:9px;justify-content:flex-end;max-width:54%}
-  .file-actions small {color:var(--muted);text-align:right;line-height:1.6}
+  .file-actions small {margin:0;font-size:13px;color:var(--muted);text-align:right;line-height:1.6}
   .file-actions a {display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;border-radius:10px;min-height:44px;border:1px solid #b3cfee;padding:9px 13px;color:#064b9e;background:#f2f8ff;font-size:14px;font-weight:700}
   .video-file a{color:var(--navy);background:white}
+  .video-file a:hover{color:var(--navy);background:#e6f2ff}
   .file-actions a:hover{background:#deecff;color:#073e83}
-  .file-actions .download {background:var(--blue);color:white;border-color:var(--blue)}
-  .file-actions .download:hover{background:#04449d;color:white}
+  .file-actions .download, .file-actions a:only-of-type {background:var(--blue);color:white;border-color:var(--blue)}
+  .file-actions .download:hover, .file-actions a:only-of-type:hover{background:#04449d;color:white}
   .video-file{background:linear-gradient(120deg,#102b50,#164a90);color:white}
   .video-file p{color:#e2eeff}
-  .video-file a:hover{color:var(--navy);background:#e6f2ff}
   @container (max-width:950px) {
     .file-actions{max-width:100%;justify-content:flex-start}
     .file-actions small{text-align:left}

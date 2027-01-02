@@ -49,8 +49,10 @@ const report=[`Sisunena · ${name}`,`${l.resource} · ${resourceId}`,`${l.asset}
   }
 </script>
 <style>
-  .report{font-size:14px;margin:-4px 0 22px;color:var(--muted)}
-  summary{cursor:pointer;color:var(--blue);font-weight:650;padding:7px 0}
+  .report{font-size:13px;padding:0 20px;border-top:1px solid #e5edf7;color:var(--muted)}
+  summary{cursor:pointer;color:var(--muted);font-weight:650;padding:11px 0}
+  summary:hover, .report[open] summary{color:var(--blue)}
+  .report[open]{padding-bottom:16px}
   .report>div{padding:18px;background:#f3f8ff;border-radius:14px}
   p{margin-bottom:12px}
   label:not([hidden]){display:block;margin-top:15px;font-weight:700}

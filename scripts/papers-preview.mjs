@@ -216,6 +216,11 @@ async function check(browser, javaScriptEnabled) {
   await visit("en/papers/");
   await click('a[data-level="ol"]', "en/papers/ol/");
   await get("summary").click();
+  if (javaScriptEnabled) {
+    await get(".subject-search input").fill("maths");
+    assert.ok(await get('[data-group="ol"] a[data-subject="mathematics"]').isVisible());
+    assert.ok(await get('[data-group="ol"] a[data-subject="science"]').isHidden());
+  }
   await click('[data-group="ol"] a[data-subject="mathematics"]', "en/papers/ol/mathematics/");
   await page.reload();
   assert.deepEqual(await rows(), ["sample-national-ol"]);
@@ -233,9 +238,14 @@ async function check(browser, javaScriptEnabled) {
     await click(".languages [lang=si]", `si/papers/year/2023/?${filters}`);
     await page.setViewportSize({ width: 390, height: 844 });
     await shot("papers-si-mobile");
+    assert.equal(await get(".active-filters a").count(), 3);
+    assert.equal(await get('[data-remove-filter="medium"]').getAttribute("href"),
+      "/sisunena/si/papers/year/2023/?level=ol&subject=mathematics");
+    assert.ok(await get(".filters").isHidden());
     await click('.years [data-year=""]', "si/papers/ol/mathematics/?medium=ta");
     await page.goBack();
     assert.deepEqual(await rows(), ["sample-national-ol"]);
+    await get(".toggle-filters").click();
     await click('a[data-medium="si"]', "si/papers/year/2023/?level=ol&subject=mathematics&medium=si");
     assert.deepEqual(await rows(), []);
     assert.equal(await get(".empty").isVisible(), true);
@@ -278,6 +288,16 @@ async function check(browser, javaScriptEnabled) {
   assert.equal(await get(".file-row a").count(), 2);
   assert.equal(await get(".file-row a[download]").count(), 0);
   assert.match(await get(".file-row").first().innerText(), /Google Drive/);
+  if (javaScriptEnabled) {
+    await visit("si/levels/ol/");
+    const subject = get(".subject-search input");
+    await subject.fill("maths");
+    assert.equal(await get(".subject-grid a:visible").count(), 1);
+    await subject.fill("zzzz");
+    assert.ok(await get(".subject-search small").isVisible());
+    await subject.fill("");
+    assert.ok(await get(".subject-grid a:visible").count() > 1);
+  }
   await visit("en/lessons/");
   assert.equal(await get("[data-resource]").count(), 3);
   await click(".tile.al", "en/lessons/al/");
@@ -318,6 +338,9 @@ async function check(browser, javaScriptEnabled) {
     assert.deepEqual(await rows(), ["sample-g6"]);
     await page.setViewportSize({ width: 390, height: 844 });
     await shot("provinces-mobile");
+    assert.equal(await get(".active-filters a").count(), 5);
+    assert.equal(await get('[data-remove-filter="term"]').getAttribute("href"),
+      `/sisunena/si/provinces/year/2025/?${six}`);
     await get(".toggle-filters").click();
     assert.ok(await get(".filters").isVisible());
     await shot("province-filters-mobile");

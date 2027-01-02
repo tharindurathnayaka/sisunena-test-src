@@ -13,13 +13,16 @@ const regional = paper.series==="provincial" ? paper : null;
 ---
 <article class="paper-row" data-paper={paper.id} data-level={paper.level} data-subject={paper.subject} data-medium={paper.medium}
   data-grade={regional?.grade} data-province={regional?.province} data-term={regional?.term}>
-  <div>
-    <div class="paper-meta"><strong>{examDate(paper,lang)}</strong>
-      {regional ? <><span>{provinces.get(regional.province)?.[lang]}</span><span>{t.grade} {regional.grade}</span><span>{t.term} {regional.term}</span></> : <span>{t[paper.level]}</span>}
-      <span>{t.medium[paper.medium]}</span>
+  <div class="row-info">
+    <span class="row-symbol"><Icon name={regional?"provinces":"papers"} size={23}/></span>
+    <div>
+      <div class="paper-meta"><strong>{examDate(paper,lang)}</strong>
+        {regional ? <><span>{provinces.get(regional.province)?.[lang]}</span><span>{t.grade} {regional.grade}</span><span>{t.term} {regional.term}</span></> : <span>{t[paper.level]}</span>}
+        <span>{t.medium[paper.medium]}</span>
+      </div>
+      <h3 lang={titleLang}>{paper.title[titleLang]}</h3>
+      <p>{subjects.get(paper.subject)?.[lang]} · PDF · {answers.length ? <span class="has-answers"><Icon name="check" size={15}/> {answers.join(" · ")}</span> : t.noAnswer}</p>
     </div>
-    <h3 lang={titleLang}>{paper.title[titleLang]}</h3>
-    <p>{subjects.get(paper.subject)?.[lang]} · PDF · {answers.join(" · ") || t.noAnswer}</p>
   </div>
-  <a class="view-paper" href={href(lang,`r/${paper.id}`)}>{p.view}<Icon name="arrow" size={17}/></a>
+  <a class="view-paper" href={href(lang,`r/${paper.id}`)} aria-label={`${p.view} · ${paper.title[titleLang]}`}>{p.view}<Icon name="arrow" size={17}/></a>
 </article>

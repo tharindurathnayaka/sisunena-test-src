@@ -1,4 +1,6 @@
 ---
+import SubjectSearch from "../../components/SubjectSearch.astro";
+import SubjectIcon from "../../components/SubjectIcon.astro";
 import Shell from "../../layouts/Shell.astro";
 import Home from "../../components/Home.astro";
 import Guide from "../../components/Guide.astro";
@@ -28,10 +30,11 @@ const title = t[guide ?? level ?? "search"];
           {collections.filter(c=>c!=="provinces" || level!=="grade5").map(c=>
             <a href={href(lang,c==="provinces" ? `provinces/level/${level}` : `${c}/${level}`)}><Icon name={c} size={26}/>{t[c]}<Icon name="arrow"/></a>)}
         </div>
-        <section class="block">
+        <section class="block subject-section">
           <h2>{t.subjects}</h2>
-          <div class="options">{subjectsFor(level).map(subject=>
-            <a href={`${href(lang,"search")}?level=${level}&subject=${subject.id}`}>{subject[lang]}</a>)}</div>
+          <SubjectSearch lang={lang}/>
+          <div class="options subject-grid">{subjectsFor(level).map(subject=>
+            <a data-subject={subject.id} href={`${href(lang,"search")}?level=${level}&subject=${subject.id}`}><SubjectIcon id={subject.id}/><span>{subject[lang]}</span><Icon name="right" size={17}/></a>)}</div>
         </section>
       </> : <Browse lang={lang}/>}
   </div>

@@ -31,9 +31,10 @@ const title=[paper?.year,t[item.level],subject,t.medium[item.medium],lesson&&dis
 const lessonPath=lesson?`lessons/${lesson.level}/${lesson.subject}`:"";
 ---
 <Shell lang={lang} collection={collection} section={`r/${item.id}`} title={title}>
-  <div class="wrap content paper-detail">
+  <div class="wrap content paper-detail" data-collection={collection}>
+    <a class="back-to-papers" href={href(lang,lesson?lessonPath:collection)} data-search={href(lang,"search")} data-label={l.results}>{lesson?l.back:p.back}</a>
     <div class="paper-heading">
-      <span class="paper-icon"><Icon name={lesson?"lessons":"papers"} size={31}/></span>
+      <span class="paper-icon"><Icon name={collection} size={31}/></span>
       <div>
         <strong>{paper?examDate(paper,lang):t.lessons} · {t[item.level]}</strong>
         <h1 lang={titleLang}>{item.title[titleLang]}</h1>
@@ -49,11 +50,12 @@ const lessonPath=lesson?`lessons/${lesson.level}/${lesson.subject}`:"";
           <h2>{l.goals}</h2>
           <ul lang={goalsLang}>{lesson.goals[goalsLang]?.map(goal=><li>{goal}</li>)}</ul>
         </section>}
-        <h2>{lesson?l.materials:p.files}</h2>
+        <h2 class="file-title">{lesson?l.materials:p.files} <span>{files.length}</span></h2>
         {files.map(asset=><FileActions asset={asset} lang={lang} resourceId={item.id}/>)}
         {paper && files.every(a=>a.role==="questions") && <p class="no-answer">{t.noAnswer}</p>}
       </section>
       <aside>
+        <h2><Icon name="info" size={19}/>{lang==="si"?"විස්තර":"Details"}</h2>
         <dl>
           {lesson && <><dt>{l.topic}</dt><dd><a href={href(lang,`${lessonPath}/${lesson.topic}`)}>{lesson.topic.replaceAll("-"," ")}</a></dd></>}
           <dt>{p.credit}</dt><dd>{item.credit}</dd>
@@ -61,10 +63,9 @@ const lessonPath=lesson?`lessons/${lesson.level}/${lesson.subject}`:"";
           <dt>{lesson?l.resource:p.id}</dt><dd>{item.id}</dd>
           <dt>{t.updated}</dt><dd><time datetime={item.updated}>{item.updated}</time></dd>
         </dl>
-        <a href={href(lang,"help")}>{t.help}</a>
+        <a href={href(lang,"help")}><Icon name="help" size={17}/>{t.help}</a>
       </aside>
     </div>
-    <a class="back-to-papers" href={href(lang,lesson?lessonPath:collection)} data-search={href(lang,"search")} data-label={l.results}>{lesson?l.back:p.back}</a>
     {related.length>0 && <section class="block"><h2>{l.related}</h2>
       <Resources lang={lang} items={related}/>
     </section>}

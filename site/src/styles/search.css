@@ -44,6 +44,8 @@
     margin: 0;
     font-size: 21px;
   }
+  .filter-head h2 { display: flex; align-items: center; gap: 9px; }
+  .filter-head svg { color: var(--blue); }
   .filter-head a,
   .result-head label {
     font-size: 14px;
@@ -134,8 +136,11 @@
     margin-top: 16px;
     position: relative;
   }
-  .hits article:hover {
-    border-color: #88baf6;
+  .hits [data-type="provinces"] { --accent: #633caf; --tint: #efeaff; }
+  .hits [data-type="lessons"] { --accent: #076f61; --tint: #dcf6f0; }
+  .hits article:is(:hover,:focus-within) {
+    border-color: var(--accent, #78acf0);
+    box-shadow: 0 6px 20px #123b7212;
   }
   .hit-meta {
     display: flex;
@@ -146,7 +151,10 @@
     color: #335277;
   }
   .hit-meta strong {
-    color: var(--blue);
+    color: var(--accent, #0756b9);
+    background: var(--tint, #e7f2ff);
+    border-radius: 8px;
+    padding: 4px 10px;
   }
   .hit-meta span {
     background: #edf4fc;
